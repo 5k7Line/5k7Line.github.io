@@ -18,7 +18,7 @@ const partners = [
     name: "Dream PVP",
     logo: dreamPvp,
     text: "Join the Dream PVP community.",
-    link: "https://discord.gg/n8735G8XCS",
+    link: "https://dreampvp.hu/",
   },
   {
     name: "Phantom Capture",
