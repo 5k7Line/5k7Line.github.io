@@ -1,0 +1,201 @@
+import { useEffect, useState } from "react"
+
+import dreamPvp from "@/assets/dream-pvp.webp"
+import phantomCapture from "@/assets/phantom-capture.png"
+import { Reveal } from "@/components/reveal"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { repo, repoUrl } from "@/lib/repo"
+import { cn } from "@/lib/utils"
+
+// Optional: a GitHub name and where its card leads instead of the GitHub profile.
+const customLinks: Record<string, string> = {
+  // "Opus67-User": "https://example.com",
+}
+
+// link: where the Visit button leads. While it is empty, the button is disabled.
+const partners = [
+  {
+    name: "Dream PVP",
+    logo: dreamPvp,
+    text: "Join the Dream PVP community.",
+    link: "https://discord.gg/n8735G8XCS",
+  },
+  {
+    name: "Phantom Capture",
+    logo: phantomCapture,
+    text: "Join the Phantom Capture community.",
+    link: "https://phantomcapture.hu",
+  },
+]
+
+type Contributor = {
+  total: number
+  // Missing if the commits belong to no GitHub account.
+  author: { id: number; login: string; html_url: string; type: string } | null
+}
+
+/** The numbers of GitHub's own contributors graph: the main branch without merge commits. */
+async function loadContributors() {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const response = await fetch(
+      `https://api.github.com/repos/${repo}/stats/contributors`
+    )
+    // 202: GitHub is still counting.
+    if (response.status === 202) {
+      await new Promise((resolve) => setTimeout(resolve, 3000))
+      continue
+    }
+    if (!response.ok) break
+    const all: Contributor[] = await response.json()
+    return all
+      .flatMap(({ total, author }) =>
+        author && author.type !== "Bot" ? { ...author, total } : []
+      )
+      .sort((a, b) => b.total - a.total)
+  }
+  throw new Error("GitHub sent no contributors")
+}
+
+const section = "flex scroll-mt-20 flex-col items-center gap-8 py-8 text-center"
+
+function Heading({ title, text }: { title: string; text: string }) {
+  return (
+    <Reveal>
+      <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        {title}
+      </h2>
+      <p className="mt-2 text-sm text-neutral-300 sm:text-base">{text}</p>
+    </Reveal>
+  )
+}
+
+/**
+ * Sits on a picture of 80 x 80 px. The lower edge is an arc around the middle of the
+ * picture, and the crown is turned around that same point, so it always fits the circle.
+ */
+function Crown() {
+  return (
+    <svg
+      viewBox="0 0 48 36"
+      role="img"
+      aria-label="Most commits"
+      className="absolute top-[-26px] left-4 h-9 w-12 origin-[24px_66px] rotate-[-14deg]"
+    >
+      <path
+        d="M6 33 4 13 14.5 20 24 7 33.5 20 44 13 42 33A38 38 0 0 0 6 33Z"
+        strokeWidth="3"
+        strokeLinejoin="round"
+        className="fill-amber-400 stroke-amber-400"
+      />
+    </svg>
+  )
+}
+
+export function Contributors() {
+  const [people, setPeople] = useState<
+    Awaited<ReturnType<typeof loadContributors>>
+  >([])
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    loadContributors()
+      .then(setPeople)
+      .catch(() => setFailed(true))
+  }, [])
+
+  return (
+    <section id="cont" className={section}>
+      <Heading
+        title="Contributors"
+        text="The people who build FXServer-Rust."
+      />
+      {failed && (
+        <a
+          href={`${repoUrl}/graphs/contributors`}
+          target="_blank"
+          rel="noreferrer"
+          className="text-sm font-medium text-white underline underline-offset-4 hover:text-amber-500"
+        >
+          See the contributors on GitHub
+        </a>
+      )}
+      <ul className="flex flex-wrap justify-center gap-4">
+        {people.map(({ id, login, html_url, total }, i) => (
+          <li key={id}>
+            <Reveal delay={Math.min(i, 5) * 100}>
+              <a
+                href={customLinks[login] ?? html_url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex w-36 flex-col items-center gap-3 rounded-2xl border border-white/10 bg-neutral-900/90 px-3 py-5 text-sm font-medium wrap-anywhere text-white transition-colors hover:border-amber-700 sm:w-44"
+              >
+                <span className="relative">
+                  <img
+                    src={`https://avatars.githubusercontent.com/u/${id}?s=160`}
+                    alt=""
+                    draggable={false}
+                    className="pointer-events-none size-20 rounded-full bg-white/10"
+                  />
+                  {i === 0 && <Crown />}
+                </span>
+                <span>
+                  {login}
+                  <span className="block text-xs font-normal text-neutral-400">
+                    {total.toLocaleString("en-US")}{" "}
+                    {total === 1 ? "commit" : "commits"}
+                  </span>
+                </span>
+              </a>
+            </Reveal>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+const joinButton =
+  "h-9 w-full bg-white/10 text-sm text-white hover:bg-white/20 hover:text-white"
+
+export function Partners() {
+  return (
+    <section id="partners" className={section}>
+      <Heading title="Partners" text="The communities we work with." />
+      <ul className="flex flex-wrap justify-center gap-4">
+        {partners.map(({ name, logo, text, link }, i) => (
+          <li key={name}>
+            <Reveal delay={i * 150}>
+              <div className="flex w-80 max-w-[calc(100vw-2rem)] flex-col items-center rounded-2xl border border-white/10 bg-neutral-900/90 p-5">
+                <div className="flex h-44 w-full items-center justify-center rounded-xl bg-black/40 p-5">
+                  <img
+                    src={logo}
+                    alt=""
+                    draggable={false}
+                    className="pointer-events-none max-h-full max-w-full"
+                  />
+                </div>
+                <h3 className="mt-5 font-semibold text-white">{name}</h3>
+                <p className="mt-1 mb-5 text-sm text-neutral-400">{text}</p>
+                {link ? (
+                  <a
+                    href={link}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Visit ${name}`}
+                    className={cn(buttonVariants(), joinButton)}
+                  >
+                    Visit
+                  </a>
+                ) : (
+                  <Button disabled className={joinButton}>
+                    Visit
+                  </Button>
+                )}
+              </div>
+            </Reveal>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
