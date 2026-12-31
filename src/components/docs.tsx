@@ -344,6 +344,16 @@ end, true)`}</Code>
   print(attacker, victim, hit.weapon, hit.distance, hit.count)
 end)`}</Code>
 
+        <h3>Event: playerShotDecoy</h3>
+        <p>
+          Runs at once when a player shoots at a hidden decoy. <code>hit</code>{" "}
+          is true when a bullet hit it through the wall. It is false for a shot
+          towards it, which can also be chance.
+        </p>
+        <Code>{`AddEventHandler("playerShotDecoy", function(player, shot)
+  print(GetPlayerName(player), shot.hit, shot.distance, shot.random)
+end)`}</Code>
+
         <h3>Event: playerDecoyResult</h3>
         <p>Runs when a test with a decoy player ends.</p>
         <Code>{`AddEventHandler("playerDecoyResult", function(player, result)
