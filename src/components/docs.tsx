@@ -93,15 +93,17 @@ const topics: {
   notes?: ReactNode[]
 }[] = [
   {
-    path: "/docs/fog_of_war",
-    title: "Fog of War",
+    path: "/docs/extra_settings",
+    title: "Extra settings",
     description:
-      "Does not send players behind walls and props, so cheaters cannot see them. For GTA V Legacy.",
+      "Fog of War and other settings and commands that the original FXServer does not have.",
     content: (
       <>
-        <h3>Turn it on</h3>
+        <h3>Fog of War</h3>
         <p>
-          Add this to <code>server.cfg</code>. It needs OneSync.
+          Does not send players behind walls and props, so cheaters cannot see
+          them. It is for GTA V Legacy and needs OneSync. Add this to{" "}
+          <code>server.cfg</code>:
         </p>
         <Code>{`set onesync on
 set sv_enableFogOfWar true`}</Code>
@@ -111,7 +113,7 @@ set sv_enableFogOfWar true`}</Code>
           prints nothing, the console shows only problems and downloads.
         </p>
 
-        <h3>Turn it off while the server runs</h3>
+        <h3>Turn Fog of War off while the server runs</h3>
         <p>
           Enter this in the console. <code>true</code> turns it back on, if the
           server was started with it.
@@ -126,7 +128,7 @@ set sv_enableFogOfWar true`}</Code>
         <Code>{`add_ace group.admin bypassFOW allow
 remove_ace group.admin bypassFOW allow`}</Code>
 
-        <h3>How it works</h3>
+        <h3>How Fog of War works</h3>
         <p>
           For every player, the server checks if walls, props or custom maps are
           between them and the others. A player who is fully covered is not sent
@@ -134,22 +136,128 @@ remove_ace group.admin bypassFOW allow`}</Code>
           into view, the server sends them again, so they do not pop up late at
           a corner.
         </p>
+        <p>
+          <code>sv_fogOfWarPadding</code> sets how far behind a corner, in
+          meters, a player is already sent. A higher value shows players earlier
+          when they step out, but also shows more to a cheater. It goes from 0
+          to 5 and can be changed while the server runs.
+        </p>
+        <Code>{`set sv_fogOfWarPadding 1.2`}</Code>
+
+        <h3>Report hits through walls</h3>
+        <p>
+          The shot check tells you in the console when a player hits another
+          player through a solid wall. It never changes the damage. It needs
+          OneSync and the same map files, but Fog of War can stay off.
+        </p>
+        <Code>{`set sv_shotCheck true`}</Code>
+
+        <h3>Test a suspect with a decoy player</h3>
+        <p>
+          Only the tested player receives a made-up player, who always stands
+          behind a solid wall. If they keep aiming at it, they probably see
+          through walls. The test never kicks or bans. It needs OneSync{" "}
+          <code>on</code> and Fog of War.
+        </p>
+        <Rows
+          rows={[
+            [
+              "rustdecoy start 12 30",
+              "Tests player 12 for 30 minutes. Without the second number it takes 10 minutes, the most is 60.",
+            ],
+            ["rustdecoy stop 12", "Ends the test early."],
+            ["rustdecoy", "Lists the running tests and the last results."],
+          ]}
+        />
+        <p>
+          The commands work in the server console. Allow them for your admins in{" "}
+          <code>server.cfg</code>:
+        </p>
+        <Code>{`add_ace group.admin command.rustdecoy allow`}</Code>
+
+        <h3>Other settings in server.cfg</h3>
+        <Code>{`set sv_syncThreads 4
+set sv_monitorEditWarning false
+set sv_updateNotice false
+set sv_performancePage true`}</Code>
+        <Rows
+          rows={[
+            [
+              "sv_syncThreads",
+              "The most processor cores that prepare player updates. A small server uses one, more join only when the work needs them. With Fog of War it is always one. The default is 4. Can be changed while the server runs.",
+            ],
+            [
+              "sv_monitorEditWarning",
+              "false hides the warning that the included txAdmin files were edited. The default is true.",
+            ],
+            [
+              "sv_updateNotice",
+              "false hides the message at every start that a newer FXServer-Rust is out. The server never updates itself. The default is true.",
+            ],
+            [
+              "sv_performancePage",
+              "true turns on the performance page at every start. The default is false.",
+            ],
+          ]}
+        />
+
+        <h3>Find what makes the server slow</h3>
+        <p>Enter these in the server console:</p>
+        <Rows
+          rows={[
+            [
+              "rustperf page",
+              "Prints a secret link to a page that shows live what each resource and event costs. rustperf page off turns it off.",
+            ],
+            [
+              "rustperf",
+              "Lists the players, their ping and the Lua memory of every resource.",
+            ],
+            [
+              "rustperf on",
+              "Also shows every 5 seconds how much CPU time each Lua resource used. rustperf off stops it.",
+            ],
+          ]}
+        />
+
+        <h3>Environment variables</h3>
+        <p>Set them in PowerShell before you start the server:</p>
+        <Code>{`$env:FXSERVER_STARTUP_PROFILE = 1
+.\\FXServer.exe +exec server.cfg`}</Code>
+        <Rows
+          rows={[
+            [
+              "FXSERVER_STARTUP_PROFILE",
+              "1 shows how long each step of the startup takes. Use it to find a slow resource.",
+            ],
+            [
+              "FXSERVER_OXMYSQL_URL",
+              "The database connection. It is used before mysql_connection_string.",
+            ],
+          ]}
+        />
       </>
     ),
     notes: [
+      "A shot check report and a decoy result are hints, not proof. Never ban automatically because of them.",
       "Fences, chain link, leaves and glass do not hide anyone.",
       "Custom maps in started resources block sight too.",
-      "It is not a complete anti-cheat. Voice, blips and script messages can still reveal positions.",
+      "Fog of War is not a complete anti-cheat. Voice, blips and script messages can still reveal positions.",
       "In Local mode players have only an ip: identifier, so an admin set by license: or fivem: is not recognized there.",
+      "Everyone with the link of the performance page sees its data. The link is new each time the page is turned on.",
     ],
   },
   {
-    path: "/docs/player_visibility",
-    title: "Player visibility",
+    path: "/docs/extra_natives",
+    title: "Extra natives",
     description:
-      "SetCanSeePlayer is a server native that hides a player from everyone, or lets one player see through cover.",
+      "Server natives and events that the original FXServer does not have.",
     content: (
       <>
+        <h3>SetCanSeePlayer</h3>
+        <p>
+          Hides a player from everyone, or lets one player see through cover.
+        </p>
         <Code>{`SetCanSeePlayer(serverId, visible, bypassFOW)`}</Code>
         <Rows
           rows={[
@@ -191,11 +299,28 @@ end)`}</Code>
 
 -- When they stop
 SetCanSeePlayer(serverId, true)`}</Code>
+
+        <h3>Event: playerShotThroughWall</h3>
+        <p>
+          Runs when the shot check (<code>sv_shotCheck</code>) reports a hit
+          through a solid wall.
+        </p>
+        <Code>{`AddEventHandler("playerShotThroughWall", function(attacker, victim, hit)
+  print(attacker, victim, hit.weapon, hit.distance, hit.count)
+end)`}</Code>
+
+        <h3>Event: playerDecoyResult</h3>
+        <p>
+          Runs when a test with a decoy player (<code>rustdecoy</code>) ends.
+        </p>
+        <Code>{`AddEventHandler("playerDecoyResult", function(player, result)
+  print(player, result.suspicious, result.looked, result.rounds)
+end)`}</Code>
       </>
     ),
     notes: [
-      "Each call sets both values. They end when the player leaves.",
-      "Server scripts only. It works in Lua and JavaScript.",
+      "Each call of SetCanSeePlayer sets both values. They end when the player leaves.",
+      "Server scripts only, in Lua and JavaScript. Clients cannot trigger the events.",
       "A hidden player can still be heard, and their shots, explosions and fire still reach others.",
       "Their vehicle disappears too, unless a visible player sits in it or its network owner is someone else.",
     ],
@@ -227,47 +352,6 @@ ensure vMenu.Enhanced`}</Code>
       "C# code has full access to the computer. Allow only resources you trust.",
       "References to a .net.dll file of another resource are not supported.",
     ],
-  },
-  {
-    path: "/docs/extra_settings",
-    title: "Extra settings",
-    description: "Settings that the original FXServer does not have.",
-    content: (
-      <>
-        <h3>In server.cfg</h3>
-        <Code>{`set sv_syncThreads 4
-set sv_monitorEditWarning false`}</Code>
-        <Rows
-          rows={[
-            [
-              "sv_syncThreads",
-              "The most processor cores that prepare player updates. A small server uses one, more join only when the work needs them. With Fog of War it is always one. The default is 4. Can be changed while the server runs.",
-            ],
-            [
-              "sv_monitorEditWarning",
-              "false hides the warning that the included txAdmin files were edited. The default is true.",
-            ],
-          ]}
-        />
-
-        <h3>Environment variables</h3>
-        <p>Set them in PowerShell before you start the server:</p>
-        <Code>{`$env:FXSERVER_STARTUP_PROFILE = 1
-.\\FXServer.exe +exec server.cfg`}</Code>
-        <Rows
-          rows={[
-            [
-              "FXSERVER_STARTUP_PROFILE",
-              "1 shows how long each step of the startup takes. Use it to find a slow resource.",
-            ],
-            [
-              "FXSERVER_OXMYSQL_URL",
-              "The database connection. It is used before mysql_connection_string.",
-            ],
-          ]}
-        />
-      </>
-    ),
   },
   {
     path: "/docs/server_toml",

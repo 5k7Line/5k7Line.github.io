@@ -14,92 +14,70 @@ const megabytes = (n: number) => `${n} MB`
 
 type Group = {
   title: string
-  left: string
-  right: string
   notes: string[]
   higherIsBetter?: boolean
   // [measurement, left column, right column, how to show a value]
   rows: [string, number, number, (n: number) => string][]
 }
 
-const comparedWithFxServer = { left: "FXServer", right: "Rust" }
-
 const measuredWith =
-  "Rust was measured with Beta 42. The rows with * were measured again with Beta 43, in a separate run on the same computer."
+  "Rust was measured with Beta 49, while a game was open on the computer."
 
-// Source: docs/benchmarks.md of FxServer-Rust (Beta 42). The rows with * have the
-// newer Rust value from the Beta 43 release notes, measured on the same computer.
+// Source: docs/benchmarks.md of FxServer-Rust (Beta 49).
 const groups: Group[] = [
   {
     title: "Startup and memory",
-    ...comparedWithFxServer,
     notes: [
       measuredWith,
+      "The rows with stream files come from one start of FXServer and two of Rust.",
       "FXServer also checked its license online at startup, Rust did not.",
     ],
     rows: [
-      ["Startup with 128 Lua resources", 1246, 487, ms(0)],
-      ["Startup with 8 JavaScript resources*", 744, 316, ms(0)],
-      ["First start with 1 GB of stream files", 22300, 3400, ms(0)],
-      ["Second start with 1 GB of stream files", 1104, 120, ms(0)],
-      ["Memory with 128 Lua resources", 134, 80, megabytes],
-      ["Memory with 8 JavaScript resources", 106, 134, megabytes],
+      ["Startup with 128 Lua resources", 1311, 468, ms(0)],
+      ["Startup with 8 JavaScript resources", 717, 313, ms(0)],
+      ["First start with 1 GB of stream files", 18000, 3400, ms(0)],
+      ["Second start with 1 GB of stream files", 814, 136, ms(0)],
+      ["Memory with 128 Lua resources", 133, 81, megabytes],
+      ["Memory with 8 JavaScript resources", 104, 136, megabytes],
     ],
   },
   {
     title: "HTTP",
-    ...comparedWithFxServer,
-    notes: [measuredWith],
+    notes: [
+      measuredWith,
+      "With a single worker that opens a new connection each time, Rust was slower: 131 against 195 req/s.",
+    ],
     higherIsBetter: true,
     rows: [
-      ["1 open connection", 897, 7371, requests],
-      ["8 open connections", 8004, 16624, requests],
-      ["32 open connections", 10139, 15377, requests],
-      ["8 workers, new connection each time", 22150, 32496, requests],
+      ["1 open connection", 967, 9977, requests],
+      ["8 open connections", 12141, 15780, requests],
+      ["32 open connections", 11903, 14461, requests],
+      ["8 workers, new connection each time", 5042, 6323, requests],
     ],
   },
   {
     title: "Lua",
-    ...comparedWithFxServer,
     notes: [measuredWith],
     rows: [
-      ["15,000 KVP reads", 10.12, 3.98, ms(2)],
-      ["25,000 GetConvarInt", 10.55, 5.74, ms(2)],
-      ["1,000 msgpack.unpack*", 6.52, 3.75, ms(2)],
-      ["2,000 KVP changes", 16.87, 10.07, ms(2)],
-      ["1,000 GlobalState reads*", 7.34, 4.62, ms(2)],
-      ["4,000 natives by hash", 0.8, 0.51, ms(2)],
-      ["4,000 natives by name", 1.14, 0.83, ms(2)],
-      ["5,000 rounds of resource information", 35.01, 25.57, ms(2)],
-      ["Math in a loop", 1.31, 0.98, ms(2)],
-      ["2,000 LoadResourceFile", 173.8, 130.7, ms(1)],
-      ["1,000 TriggerEvent*", 16.99, 13.4, ms(2)],
-      ["25,000 GetResourceState", 3.93, 3.27, ms(2)],
-      ["25,000 GetHashKey*", 2.94, 2.47, ms(2)],
-      ["1,000 msgpack.pack", 5.68, 5.1, ms(2)],
-      ["1,000 TriggerClientEvent", 6.65, 6.04, ms(2)],
-      ["300 KVP searches", 3.17, 2.95, ms(2)],
-      ["1,000 json.decode", 7.79, 7.56, ms(2)],
-      ["3 VerifyPasswordHash", 256.5, 266.3, ms(1)],
-      ["1,000 json.encode*", 3.86, 4.8, ms(2)],
-    ],
-  },
-  {
-    title: "Beta 43",
-    left: "Beta 42",
-    right: "Beta 43",
-    notes: [
-      "The Fog of War rows are the time of one server tick with simulated players.",
-    ],
-    rows: [
-      ["Fog of War, 256 players standing together", 89, 17, ms(0)],
-      ["1,000 msgpack.unpack", 6.01, 3.75, ms(2)],
-      ["1,000 GlobalState reads", 6.94, 4.62, ms(2)],
-      ["25,000 GetHashKey", 3.54, 2.47, ms(2)],
-      ["1,000 json.encode", 5.85, 4.8, ms(2)],
-      ["1,000 TriggerEvent with a large table", 15.9, 13.4, ms(1)],
-      ["Startup with 8 JavaScript resources", 358, 316, ms(0)],
-      ["Fog of War, 128 sprinting players", 4.6, 4.3, ms(1)],
+      ["15,000 KVP reads", 10.63, 4.5, ms(2)],
+      ["25,000 GetConvarInt", 12.84, 6.76, ms(2)],
+      ["1,000 msgpack.unpack", 7.41, 4.51, ms(2)],
+      ["2,000 KVP changes", 18.48, 9.84, ms(2)],
+      ["1,000 GlobalState reads", 7.94, 5.72, ms(2)],
+      ["4,000 natives by hash", 0.81, 0.57, ms(2)],
+      ["4,000 natives by name", 1.18, 0.92, ms(2)],
+      ["5,000 rounds of resource information", 40.85, 30.95, ms(2)],
+      ["Math in a loop", 1.36, 1.14, ms(2)],
+      ["2,000 LoadResourceFile", 191, 138.4, ms(1)],
+      ["1,000 TriggerEvent", 21.49, 17.6, ms(2)],
+      ["25,000 GetResourceState", 4.52, 3.69, ms(2)],
+      ["25,000 GetHashKey", 2.95, 3.03, ms(2)],
+      ["1,000 msgpack.pack", 6.46, 6.32, ms(2)],
+      ["1,000 TriggerClientEvent", 7.34, 7.14, ms(2)],
+      ["300 KVP searches", 3.29, 3.32, ms(2)],
+      ["1,000 json.decode", 9.54, 9, ms(2)],
+      ["3 VerifyPasswordHash", 284.7, 289.4, ms(1)],
+      ["1,000 json.encode", 4.39, 5.9, ms(2)],
     ],
   },
 ]
@@ -201,7 +179,6 @@ function ComparisonChart({ data }: { data: ChartRow[] }) {
 }
 
 function AllResults({ group }: { group: Group }) {
-  const { left, right, higherIsBetter } = group
   const data = bestFirst(group).map((row) => {
     const [name, before, after, show] = row
     const longest = Math.max(before, after)
@@ -223,8 +200,8 @@ function AllResults({ group }: { group: Group }) {
           All results
         </h2>
         {[
-          [left, leftColor],
-          [right, rightColor],
+          ["FXServer", leftColor],
+          ["Rust", rightColor],
         ].map(([label, background]) => (
           <span key={label} className="flex items-center gap-2">
             <span className="h-3 w-5 rounded-[3px]" style={{ background }} />
@@ -232,7 +209,7 @@ function AllResults({ group }: { group: Group }) {
           </span>
         ))}
         <span className="text-neutral-400">
-          {higherIsBetter ? "Longer is better" : "Shorter is better"}
+          {group.higherIsBetter ? "Longer is better" : "Shorter is better"}
         </span>
       </div>
       <div className="grid gap-x-12 lg:grid-cols-2">
@@ -246,8 +223,8 @@ function AllResults({ group }: { group: Group }) {
           <thead>
             <tr>
               <th>Measurement</th>
-              <th>{left}</th>
-              <th>{right}</th>
+              <th>FXServer</th>
+              <th>Rust</th>
               <th>Ratio</th>
             </tr>
           </thead>
@@ -277,7 +254,7 @@ function BestResult({ group }: { group: Group }) {
       </p>
       <p className="mt-2 font-semibold text-white sm:text-lg">{name}</p>
       <p className="mt-1 text-sm text-neutral-300 sm:text-base">
-        {group.left}: {show(before)} → {group.right}: {show(after)}
+        FXServer: {show(before)} → Rust: {show(after)}
       </p>
     </div>
   )
@@ -328,7 +305,7 @@ export function Benchmarks() {
 
               <p className="mx-auto max-w-3xl text-center text-xs/relaxed text-balance text-neutral-300">
                 {group.notes.join(" ")} Differences below about 10% mean
-                nothing. Measured on December 30, 2026 with an Intel i7-13700H,
+                nothing. Measured on December 31, 2026 with an Intel i7-13700H,
                 32 GB RAM and Windows 11.
               </p>
             </Tabs.Panel>
