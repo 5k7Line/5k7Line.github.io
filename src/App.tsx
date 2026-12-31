@@ -1,9 +1,8 @@
-import { useEffect, useState, type MouseEvent } from "react"
+import { lazy, Suspense, useEffect, useState, type MouseEvent } from "react"
 import { flushSync } from "react-dom"
 import { FileText, Menu } from "lucide-react"
 
 import logo from "@/assets/logo.png"
-import { Benchmarks } from "@/components/benchmarks"
 import { Contributors, Partners } from "@/components/community"
 import { Docs } from "@/components/docs"
 import { ScrollHint } from "@/components/scroll-hint"
@@ -11,6 +10,11 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { repoUrl } from "@/lib/repo"
 import { scrollToSection } from "@/lib/scroll-to-section"
 import { cn } from "@/lib/utils"
+
+// Loaded on its own, so the other pages do not download the chart library.
+const Benchmarks = lazy(() =>
+  import("@/components/benchmarks").then((m) => ({ default: m.Benchmarks }))
+)
 
 const docsHome = "/docs/fog_of_war"
 
@@ -141,7 +145,9 @@ export function App() {
       </header>
       <main className="flex-1">
         {path === "/benchmarks" ? (
-          <Benchmarks />
+          <Suspense>
+            <Benchmarks />
+          </Suspense>
         ) : firstPart(path) === "docs" ? (
           <Docs path={path} go={go} />
         ) : (
