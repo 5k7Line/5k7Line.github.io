@@ -134,9 +134,56 @@ remove_ace group.admin bypassFOW allow`}</Code>
           into view, the server sends them again, so they do not pop up late at
           a corner.
         </p>
+        <p>
+          <code>sv_fogOfWarPadding</code> sets how far behind a corner, in
+          meters, a player is already sent. A higher value shows players earlier
+          when they step out, but also shows more to a cheater. It goes from 0
+          to 5 and can be changed while the server runs.
+        </p>
+        <Code>{`set sv_fogOfWarPadding 1.2`}</Code>
+
+        <h3>Report hits through walls</h3>
+        <p>
+          The shot check tells you in the console when a player hits another
+          player through a solid wall. It never changes the damage. It needs
+          OneSync and the same map files, but Fog of War can stay off.
+        </p>
+        <Code>{`set sv_shotCheck true`}</Code>
+        <p>Server scripts get an event for every report:</p>
+        <Code>{`AddEventHandler("playerShotThroughWall", function(attacker, victim, hit)
+  print(attacker, victim, hit.weapon, hit.distance, hit.count)
+end)`}</Code>
+
+        <h3>Test a suspect with a decoy player</h3>
+        <p>
+          Only the tested player receives a made-up player, who always stands
+          behind a solid wall. If they keep aiming at it, they probably see
+          through walls. The test never kicks or bans. It needs OneSync{" "}
+          <code>on</code> and Fog of War.
+        </p>
+        <Rows
+          rows={[
+            [
+              "rustdecoy start 12 30",
+              "Tests player 12 for 30 minutes. Without the second number it takes 10 minutes, the most is 60.",
+            ],
+            ["rustdecoy stop 12", "Ends the test early."],
+            ["rustdecoy", "Lists the running tests and the last results."],
+          ]}
+        />
+        <p>
+          The commands work in the server console. Allow them for your admins in{" "}
+          <code>server.cfg</code>:
+        </p>
+        <Code>{`add_ace group.admin command.rustdecoy allow`}</Code>
+        <p>Server scripts get the result when a test ends:</p>
+        <Code>{`AddEventHandler("playerDecoyResult", function(player, result)
+  print(player, result.suspicious, result.looked, result.rounds)
+end)`}</Code>
       </>
     ),
     notes: [
+      "A shot check report and a decoy result are hints, not proof. Never ban automatically because of them.",
       "Fences, chain link, leaves and glass do not hide anyone.",
       "Custom maps in started resources block sight too.",
       "It is not a complete anti-cheat. Voice, blips and script messages can still reveal positions.",
@@ -231,12 +278,15 @@ ensure vMenu.Enhanced`}</Code>
   {
     path: "/docs/extra_settings",
     title: "Extra settings",
-    description: "Settings that the original FXServer does not have.",
+    description:
+      "Settings and commands that the original FXServer does not have.",
     content: (
       <>
         <h3>In server.cfg</h3>
         <Code>{`set sv_syncThreads 4
-set sv_monitorEditWarning false`}</Code>
+set sv_monitorEditWarning false
+set sv_updateNotice false
+set sv_performancePage true`}</Code>
         <Rows
           rows={[
             [
@@ -246,6 +296,33 @@ set sv_monitorEditWarning false`}</Code>
             [
               "sv_monitorEditWarning",
               "false hides the warning that the included txAdmin files were edited. The default is true.",
+            ],
+            [
+              "sv_updateNotice",
+              "false hides the message at every start that a newer FXServer-Rust is out. The server never updates itself. The default is true.",
+            ],
+            [
+              "sv_performancePage",
+              "true turns on the performance page at every start. The default is false.",
+            ],
+          ]}
+        />
+
+        <h3>Find what makes the server slow</h3>
+        <p>Enter these in the server console:</p>
+        <Rows
+          rows={[
+            [
+              "rustperf page",
+              "Prints a secret link to a page that shows live what each resource and event costs. rustperf page off turns it off.",
+            ],
+            [
+              "rustperf",
+              "Lists the players, their ping and the Lua memory of every resource.",
+            ],
+            [
+              "rustperf on",
+              "Also shows every 5 seconds how much CPU time each Lua resource used. rustperf off stops it.",
             ],
           ]}
         />
@@ -268,6 +345,9 @@ set sv_monitorEditWarning false`}</Code>
         />
       </>
     ),
+    notes: [
+      "Everyone with the link of the performance page sees its data. The link is new each time the page is turned on.",
+    ],
   },
   {
     path: "/docs/server_toml",
