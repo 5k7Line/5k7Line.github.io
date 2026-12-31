@@ -152,28 +152,33 @@ remove_ace group.admin bypassFOW allow`}</Code>
         </p>
         <Code>{`set sv_shotCheck true`}</Code>
 
-        <h3>Test a suspect with a decoy player</h3>
+        <h3>Find wallhacks with a decoy player</h3>
         <p>
-          Only the tested player receives a made-up player, who always stands
-          behind a solid wall. If they keep aiming at it, they probably see
-          through walls. The test never kicks or bans. It needs OneSync{" "}
-          <code>on</code> and Fog of War.
+          A decoy is a made-up player that only the tested player receives. It
+          exists only while a wall hides it, so an honest player should not see
+          it. A cheat that shows players through walls does. The server counts
+          how often the tested player aims at it or shoots at it through the
+          wall, and compares that with rounds without a decoy. It never kicks or
+          bans. It needs OneSync <code>on</code> and Fog of War.
         </p>
+        <Code>{`set sv_randomWhTest true
+set sv_decoyLearning true`}</Code>
         <Rows
           rows={[
             [
-              "rustdecoy start 12 30",
-              "Tests player 12 for 30 minutes. Without the second number it takes 10 minutes, the most is 60.",
+              "sv_randomWhTest",
+              "true tests random players by itself, up to 3 at once. The console shows only suspicious results and hits. It starts when the server has learned 20 minutes of movement from your players.",
             ],
-            ["rustdecoy stop 12", "Ends the test early."],
-            ["rustdecoy", "Lists the running tests and the last results."],
+            [
+              "sv_decoyLearning",
+              "true learns how your players walk, turn and look around, so the decoy moves like them. It walks up to corners, stops as if to peek and goes back. sv_randomWhTest turns it on too. No names are saved.",
+            ],
           ]}
         />
         <p>
-          The commands work in the server console. Allow them for your admins in{" "}
-          <code>server.cfg</code>:
+          To test one player yourself, use <code>SetPlayerDecoy</code> from the{" "}
+          Extra natives page.
         </p>
-        <Code>{`add_ace group.admin command.rustdecoy allow`}</Code>
 
         <h3>Other settings in server.cfg</h3>
         <Code>{`set sv_syncThreads 4
@@ -240,6 +245,7 @@ set sv_performancePage true`}</Code>
     ),
     notes: [
       "A shot check report and a decoy result are hints, not proof. Never ban automatically because of them.",
+      "Name tags, blips and player lists of your scripts can show the decoy to an honest player. Turn them off for players who are not in sight.",
       "Fences, chain link, leaves and glass do not hide anyone.",
       "Custom maps in started resources block sight too.",
       "Fog of War is not a complete anti-cheat. Voice, blips and script messages can still reveal positions.",
@@ -300,6 +306,35 @@ end)`}</Code>
 -- When they stop
 SetCanSeePlayer(serverId, true)`}</Code>
 
+        <h3>SetPlayerDecoy</h3>
+        <p>
+          Tests one player with a decoy player. The tested player never gets to
+          see it without a cheat.
+        </p>
+        <Code>{`SetPlayerDecoy(serverId, duration, x, y, z)`}</Code>
+        <Rows
+          rows={[
+            ["serverId", "The player to test."],
+            [
+              "duration",
+              "Milliseconds, up to 3600000. Use at least 600000 without a place. 0 stops the test.",
+            ],
+            [
+              "x, y, z",
+              "Where the decoy starts. It appears only while a wall hides this place from the player. Leave it out and the server picks the places itself.",
+            ],
+          ]}
+        />
+
+        <h3>Example: a test command</h3>
+        <Code>{`RegisterCommand("wallhacktest", function(source, args)
+  SetPlayerDecoy(args[1], 600000)
+end, true)`}</Code>
+        <p>
+          Allow the command for your admins in <code>server.cfg</code>:
+        </p>
+        <Code>{`add_ace group.admin command.wallhacktest allow`}</Code>
+
         <h3>Event: playerShotThroughWall</h3>
         <p>
           Runs when the shot check (<code>sv_shotCheck</code>) reports a hit
@@ -310,12 +345,22 @@ SetCanSeePlayer(serverId, true)`}</Code>
 end)`}</Code>
 
         <h3>Event: playerDecoyResult</h3>
-        <p>
-          Runs when a test with a decoy player (<code>rustdecoy</code>) ends.
-        </p>
+        <p>Runs when a test with a decoy player ends.</p>
         <Code>{`AddEventHandler("playerDecoyResult", function(player, result)
-  print(player, result.suspicious, result.looked, result.rounds)
+  print(player, result.suspicious, result.random)
+  print(result.looked, result.prefired, result.rounds)
+  print(result.controlLooked, result.controlPrefired, result.controlRounds)
 end)`}</Code>
+        <Rows
+          rows={[
+            ["rounds", "Rounds with the decoy."],
+            ["looked", "Rounds in which the player aimed at it."],
+            ["prefired", "Rounds in which the player shot at it."],
+            ["control...", "The same for rounds without a decoy."],
+            ["suspicious", "true if the difference is hardly chance."],
+            ["random", "true for a test started by sv_randomWhTest."],
+          ]}
+        />
       </>
     ),
     notes: [
