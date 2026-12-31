@@ -93,15 +93,17 @@ const topics: {
   notes?: ReactNode[]
 }[] = [
   {
-    path: "/docs/fog_of_war",
-    title: "Fog of War",
+    path: "/docs/extra_settings",
+    title: "Extra settings",
     description:
-      "Does not send players behind walls and props, so cheaters cannot see them. For GTA V Legacy.",
+      "Fog of War and other settings and commands that the original FXServer does not have.",
     content: (
       <>
-        <h3>Turn it on</h3>
+        <h3>Fog of War</h3>
         <p>
-          Add this to <code>server.cfg</code>. It needs OneSync.
+          Does not send players behind walls and props, so cheaters cannot see
+          them. It is for GTA V Legacy and needs OneSync. Add this to{" "}
+          <code>server.cfg</code>:
         </p>
         <Code>{`set onesync on
 set sv_enableFogOfWar true`}</Code>
@@ -111,7 +113,7 @@ set sv_enableFogOfWar true`}</Code>
           prints nothing, the console shows only problems and downloads.
         </p>
 
-        <h3>Turn it off while the server runs</h3>
+        <h3>Turn Fog of War off while the server runs</h3>
         <p>
           Enter this in the console. <code>true</code> turns it back on, if the
           server was started with it.
@@ -126,7 +128,7 @@ set sv_enableFogOfWar true`}</Code>
         <Code>{`add_ace group.admin bypassFOW allow
 remove_ace group.admin bypassFOW allow`}</Code>
 
-        <h3>How it works</h3>
+        <h3>How Fog of War works</h3>
         <p>
           For every player, the server checks if walls, props or custom maps are
           between them and the others. A player who is fully covered is not sent
@@ -149,10 +151,6 @@ remove_ace group.admin bypassFOW allow`}</Code>
           OneSync and the same map files, but Fog of War can stay off.
         </p>
         <Code>{`set sv_shotCheck true`}</Code>
-        <p>Server scripts get an event for every report:</p>
-        <Code>{`AddEventHandler("playerShotThroughWall", function(attacker, victim, hit)
-  print(attacker, victim, hit.weapon, hit.distance, hit.count)
-end)`}</Code>
 
         <h3>Test a suspect with a decoy player</h3>
         <p>
@@ -176,113 +174,8 @@ end)`}</Code>
           <code>server.cfg</code>:
         </p>
         <Code>{`add_ace group.admin command.rustdecoy allow`}</Code>
-        <p>Server scripts get the result when a test ends:</p>
-        <Code>{`AddEventHandler("playerDecoyResult", function(player, result)
-  print(player, result.suspicious, result.looked, result.rounds)
-end)`}</Code>
-      </>
-    ),
-    notes: [
-      "A shot check report and a decoy result are hints, not proof. Never ban automatically because of them.",
-      "Fences, chain link, leaves and glass do not hide anyone.",
-      "Custom maps in started resources block sight too.",
-      "It is not a complete anti-cheat. Voice, blips and script messages can still reveal positions.",
-      "In Local mode players have only an ip: identifier, so an admin set by license: or fivem: is not recognized there.",
-    ],
-  },
-  {
-    path: "/docs/player_visibility",
-    title: "Player visibility",
-    description:
-      "SetCanSeePlayer is a server native that hides a player from everyone, or lets one player see through cover.",
-    content: (
-      <>
-        <Code>{`SetCanSeePlayer(serverId, visible, bypassFOW)`}</Code>
-        <Rows
-          rows={[
-            ["serverId", "The player."],
-            [
-              "visible",
-              "false hides the player from everyone, even from admins with bypassFOW. This also works without Fog of War. true is normal.",
-            ],
-            [
-              "bypassFOW",
-              "true lets this player see through cover. Players hidden with visible stay hidden. You can leave it out.",
-            ],
-          ]}
-        />
 
-        <h3>Example: a vanish command</h3>
-        <Code>{`local hidden = {}
-
-RegisterCommand("vanish", function(source)
-  if source == 0 then return end
-  hidden[source] = not hidden[source]
-  SetCanSeePlayer(source, not hidden[source])
-end, true)
-
-AddEventHandler("playerDropped", function()
-  hidden[source] = nil
-end)`}</Code>
-        <p>
-          Allow the command for your admins in <code>server.cfg</code>:
-        </p>
-        <Code>{`add_ace group.admin command.vanish allow`}</Code>
-
-        <h3>Example: a spectator camera</h3>
-        <p>
-          With Fog of War, a free camera does not see players behind cover. Turn
-          the filter off for that player while they spectate:
-        </p>
-        <Code>{`SetCanSeePlayer(serverId, true, true)
-
--- When they stop
-SetCanSeePlayer(serverId, true)`}</Code>
-      </>
-    ),
-    notes: [
-      "Each call sets both values. They end when the player leaves.",
-      "Server scripts only. It works in Lua and JavaScript.",
-      "A hidden player can still be heard, and their shots, explosions and fire still reach others.",
-      "Their vehicle disappears too, unless a visible player sits in it or its network owner is someone else.",
-    ],
-  },
-  {
-    path: "/docs/csharp_resources",
-    title: "C# resources",
-    description: "C# server scripts run only when you allow the resource.",
-    content: (
-      <>
-        <p>
-          Add the permission to <code>server.cfg</code>, before the{" "}
-          <code>ensure</code> line. It cannot be added from the console of a
-          running server.
-        </p>
-        <Code>{`add_unsafe_csharp_permission vMenu.Enhanced
-ensure vMenu.Enhanced`}</Code>
-
-        <h3>How it works</h3>
-        <p>
-          The scripts run in the original Cfx Mono runtime, in a separate
-          process. If it crashes, the C# resources stop and the server keeps
-          running. On Windows, <code>FXServer.exe</code> downloads the runtime
-          on its first start.
-        </p>
-      </>
-    ),
-    notes: [
-      "C# code has full access to the computer. Allow only resources you trust.",
-      "References to a .net.dll file of another resource are not supported.",
-    ],
-  },
-  {
-    path: "/docs/extra_settings",
-    title: "Extra settings",
-    description:
-      "Settings and commands that the original FXServer does not have.",
-    content: (
-      <>
-        <h3>In server.cfg</h3>
+        <h3>Other settings in server.cfg</h3>
         <Code>{`set sv_syncThreads 4
 set sv_monitorEditWarning false
 set sv_updateNotice false
@@ -346,7 +239,118 @@ set sv_performancePage true`}</Code>
       </>
     ),
     notes: [
+      "A shot check report and a decoy result are hints, not proof. Never ban automatically because of them.",
+      "Fences, chain link, leaves and glass do not hide anyone.",
+      "Custom maps in started resources block sight too.",
+      "Fog of War is not a complete anti-cheat. Voice, blips and script messages can still reveal positions.",
+      "In Local mode players have only an ip: identifier, so an admin set by license: or fivem: is not recognized there.",
       "Everyone with the link of the performance page sees its data. The link is new each time the page is turned on.",
+    ],
+  },
+  {
+    path: "/docs/extra_natives",
+    title: "Extra natives",
+    description:
+      "Server natives and events that the original FXServer does not have.",
+    content: (
+      <>
+        <h3>SetCanSeePlayer</h3>
+        <p>
+          Hides a player from everyone, or lets one player see through cover.
+        </p>
+        <Code>{`SetCanSeePlayer(serverId, visible, bypassFOW)`}</Code>
+        <Rows
+          rows={[
+            ["serverId", "The player."],
+            [
+              "visible",
+              "false hides the player from everyone, even from admins with bypassFOW. This also works without Fog of War. true is normal.",
+            ],
+            [
+              "bypassFOW",
+              "true lets this player see through cover. Players hidden with visible stay hidden. You can leave it out.",
+            ],
+          ]}
+        />
+
+        <h3>Example: a vanish command</h3>
+        <Code>{`local hidden = {}
+
+RegisterCommand("vanish", function(source)
+  if source == 0 then return end
+  hidden[source] = not hidden[source]
+  SetCanSeePlayer(source, not hidden[source])
+end, true)
+
+AddEventHandler("playerDropped", function()
+  hidden[source] = nil
+end)`}</Code>
+        <p>
+          Allow the command for your admins in <code>server.cfg</code>:
+        </p>
+        <Code>{`add_ace group.admin command.vanish allow`}</Code>
+
+        <h3>Example: a spectator camera</h3>
+        <p>
+          With Fog of War, a free camera does not see players behind cover. Turn
+          the filter off for that player while they spectate:
+        </p>
+        <Code>{`SetCanSeePlayer(serverId, true, true)
+
+-- When they stop
+SetCanSeePlayer(serverId, true)`}</Code>
+
+        <h3>Event: playerShotThroughWall</h3>
+        <p>
+          Runs when the shot check (<code>sv_shotCheck</code>) reports a hit
+          through a solid wall.
+        </p>
+        <Code>{`AddEventHandler("playerShotThroughWall", function(attacker, victim, hit)
+  print(attacker, victim, hit.weapon, hit.distance, hit.count)
+end)`}</Code>
+
+        <h3>Event: playerDecoyResult</h3>
+        <p>
+          Runs when a test with a decoy player (<code>rustdecoy</code>) ends.
+        </p>
+        <Code>{`AddEventHandler("playerDecoyResult", function(player, result)
+  print(player, result.suspicious, result.looked, result.rounds)
+end)`}</Code>
+      </>
+    ),
+    notes: [
+      "Each call of SetCanSeePlayer sets both values. They end when the player leaves.",
+      "Server scripts only, in Lua and JavaScript. Clients cannot trigger the events.",
+      "A hidden player can still be heard, and their shots, explosions and fire still reach others.",
+      "Their vehicle disappears too, unless a visible player sits in it or its network owner is someone else.",
+    ],
+  },
+  {
+    path: "/docs/csharp_resources",
+    title: "C# resources",
+    description: "C# server scripts run only when you allow the resource.",
+    content: (
+      <>
+        <p>
+          Add the permission to <code>server.cfg</code>, before the{" "}
+          <code>ensure</code> line. It cannot be added from the console of a
+          running server.
+        </p>
+        <Code>{`add_unsafe_csharp_permission vMenu.Enhanced
+ensure vMenu.Enhanced`}</Code>
+
+        <h3>How it works</h3>
+        <p>
+          The scripts run in the original Cfx Mono runtime, in a separate
+          process. If it crashes, the C# resources stop and the server keeps
+          running. On Windows, <code>FXServer.exe</code> downloads the runtime
+          on its first start.
+        </p>
+      </>
+    ),
+    notes: [
+      "C# code has full access to the computer. Allow only resources you trust.",
+      "References to a .net.dll file of another resource are not supported.",
     ],
   },
   {

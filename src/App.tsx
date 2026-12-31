@@ -16,7 +16,7 @@ const Benchmarks = lazy(() =>
   import("@/components/benchmarks").then((m) => ({ default: m.Benchmarks }))
 )
 
-const docsHome = "/docs/fog_of_war"
+const docsHome = "/docs/extra_settings"
 
 const links = [
   { label: "Home", href: "/home" },
