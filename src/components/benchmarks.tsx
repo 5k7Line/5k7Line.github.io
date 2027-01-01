@@ -179,26 +179,29 @@ function ComparisonChart({ data }: { data: ChartRow[] }) {
   )
 }
 
-function AllResults({ group }: { group: Group }) {
-  const data = bestFirst(group).map((row) => {
-    const [name, before, after, show] = row
-    const longest = Math.max(before, after)
-    return {
-      name,
-      ratio: ratioOf(group, row),
-      left: before / longest,
-      right: after / longest,
-      before: show(before),
-      after: show(after),
-    }
-  })
+/** The best result stands above the chart, so it is left out here. */
+function OtherResults({ group }: { group: Group }) {
+  const data = bestFirst(group)
+    .slice(1)
+    .map((row) => {
+      const [name, before, after, show] = row
+      const longest = Math.max(before, after)
+      return {
+        name,
+        ratio: ratioOf(group, row),
+        left: before / longest,
+        right: after / longest,
+        before: show(before),
+        after: show(after),
+      }
+    })
   const half = Math.ceil(data.length / 2)
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-neutral-900/90 p-5 sm:p-8">
+    <div className="rounded-xl border bg-neutral-900 p-5 sm:p-8">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-neutral-300">
         <h2 className="mr-auto text-lg font-semibold text-white">
-          All results
+          Other results
         </h2>
         {[
           ["FXServer", leftColor],
@@ -250,7 +253,7 @@ function BestResult({ group }: { group: Group }) {
   const [name, before, after, show] = best
   return (
     <div className="text-center">
-      <p className="flex justify-center text-7xl font-extrabold tracking-tight text-white tabular-nums [text-shadow:0_6px_20px_rgb(0_0_0/0.5)] sm:text-9xl">
+      <p className="flex justify-center text-7xl font-extrabold tracking-tight text-white tabular-nums sm:text-9xl">
         <SlidingNumber number={ratioOf(group, best)} decimalPlaces={2} />×
       </p>
       <p className="mt-2 font-semibold text-white sm:text-lg">{name}</p>
@@ -263,9 +266,8 @@ function BestResult({ group }: { group: Group }) {
 
 export function Benchmarks() {
   return (
-    // The page is always dark, so the shadcn components inside must be too.
-    <section className="dark mx-auto flex w-full max-w-5xl flex-col items-center gap-8 pt-16 pb-16 text-foreground">
-      <div className="animate-in text-center duration-700 fill-mode-both fade-in slide-in-from-bottom-6">
+    <section className="mx-auto flex w-full max-w-5xl flex-col items-center gap-8 pt-16 pb-16 text-foreground">
+      <div className="text-center">
         <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
           Benchmarks
         </h1>
@@ -280,7 +282,7 @@ export function Benchmarks() {
       >
         <Tabs.List
           aria-label="Benchmarks"
-          className="relative flex gap-1 rounded-xl border border-white/10 bg-neutral-900/80 p-1 backdrop-blur-md"
+          className="relative flex gap-1 rounded-xl border bg-neutral-900 p-1"
         >
           {groups.map(({ title }) => (
             <Tabs.Tab
@@ -302,7 +304,7 @@ export function Benchmarks() {
             >
               <BestResult group={group} />
 
-              <AllResults group={group} />
+              <OtherResults group={group} />
 
               <p className="mx-auto max-w-3xl text-center text-xs/relaxed text-balance text-neutral-300">
                 {group.notes.join(" ")} Differences below about 10% mean
