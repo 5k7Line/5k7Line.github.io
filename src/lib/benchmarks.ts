@@ -4,9 +4,9 @@ const number = (digits: number) => (n: number) =>
     maximumFractionDigits: digits,
   })
 
-const ms = (digits: number) => (n: number) => `${number(digits)(n)} ms`
-const requests = (n: number) => `${number(0)(n)} req/s`
-const megabytes = (n: number) => `${n} MB`
+const ms = (digits: number) => (n: number) => `${number(digits)(n)}\u00a0ms`
+const requests = (n: number) => `${number(0)(n)}\u00a0req/s`
+const megabytes = (n: number) => `${n}\u00a0MB`
 
 export type Group = {
   title: string

@@ -30,7 +30,7 @@ export function Reveal({
       style={{ animationDelay: `${delay}ms` }}
       className={
         shown
-          ? "h-full animate-in duration-700 fill-mode-both fade-in slide-in-from-bottom-6"
+          ? "h-full animate-in duration-700 fill-mode-both fade-in slide-in-from-bottom-6 motion-reduce:animate-none"
           : "h-full opacity-0"
       }
     >

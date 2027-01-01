@@ -6,10 +6,14 @@ import { StartupConsole } from "@/components/startup-console"
 import { findBenchmark, ratioOf } from "@/lib/benchmarks"
 
 // The names of rows on the benchmarks page, which hold the numbers.
-const highlights = [
+const highlights: { row: string; title: string; text?: string }[] = [
+  {
+    row: "Startup with 128 Lua resources",
+    title: "Starts faster",
+    text: "The console shows both servers starting 128 resources.",
+  },
   { row: "Memory with 128 Lua resources", title: "Needs less memory" },
-  { row: "1,000 TriggerClientEvent", title: "Sends events faster" },
-  { row: "15,000 KVP reads", title: "Reads saved data faster" },
+  { row: "1,000 TriggerClientEvent", title: "Faster events to players" },
 ]
 
 const extras = [
@@ -42,82 +46,59 @@ export function Why({
   go: (event: MouseEvent<HTMLAnchorElement>) => void
 }) {
   return (
-    <section className="mx-auto flex max-w-5xl scroll-mt-20 flex-col items-center gap-8 py-8">
-      <Reveal>
-        <h2 className="text-center text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-          Why FXServer-Rust?
-        </h2>
-        <p className="mt-2 text-center text-sm text-balance text-neutral-300 sm:text-base">
-          Measured against the original FXServer on the same computer.
-        </p>
-      </Reveal>
+    <section className="mx-auto max-w-5xl scroll-mt-20 space-y-4 py-8">
+      <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[2fr_3fr] lg:grid-rows-[auto_1fr]">
+        <Reveal>
+          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Why FXServer-Rust?
+          </h2>
+          <p className="mt-2 text-sm text-neutral-300 sm:text-base">
+            Measured against the original FXServer on the same computer.
+          </p>
+        </Reveal>
 
-      <div className="w-full">
-        <StartupConsole />
-        <p className="mt-3 text-center text-xs/relaxed text-balance text-neutral-300">
-          Both start 128 Lua resources, in real time. Recorded console output,
-          timed to the median of 5 starts. FXServer also checks its license
-          online here, Rust does not.
-        </p>
-      </div>
+        {/* On phones the console comes right after the title. */}
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <StartupConsole />
+          <p className="mt-3 text-xs/relaxed text-neutral-300">
+            The total times are real, the median of 5 starts. The lines between
+            are a replay. The time of FXServer includes its online license
+            check, Rust ran without one.
+          </p>
+        </div>
 
-      <ul className="grid w-full gap-4 md:grid-cols-3">
-        {highlights.map(({ row: name, title }, i) => {
-          const { group, row } = findBenchmark(name)
-          const [, before, after, show] = row
-          return (
-            <li key={name}>
-              <Reveal delay={i * 150}>
-                <div className={card}>
-                  <p className="text-5xl font-extrabold tracking-tight text-orange-500 tabular-nums">
+        <Reveal>
+          <ul className="space-y-5">
+            {highlights.map(({ row: name, title, text }) => {
+              const { group, row } = findBenchmark(name)
+              const [, before, after, show] = row
+              return (
+                <li key={name} className="flex items-center gap-4">
+                  <p className="w-20 shrink-0 text-4xl font-extrabold tracking-tight text-orange-500 tabular-nums">
                     {ratioOf(group, row).toFixed(1)}×
                   </p>
-                  <h3 className="mt-2 font-semibold text-white">{title}</h3>
-                  <p className="text-sm text-neutral-400">{name}</p>
-                  <dl className="mt-5 space-y-3 text-sm">
-                    {[
-                      {
-                        label: "FXServer",
-                        value: before,
-                        bar: "bg-white",
-                      },
-                      {
-                        label: "Rust",
-                        value: after,
-                        bar: "bg-orange-500",
-                      },
-                    ].map(({ label, value, bar }) => (
-                      <div key={label}>
-                        <div className="flex justify-between text-neutral-300">
-                          <dt>{label}</dt>
-                          <dd className="tabular-nums">{show(value)}</dd>
-                        </div>
-                        <div
-                          aria-hidden
-                          className={`mt-1 h-2 rounded-[3px] ${bar}`}
-                          style={{
-                            width: `${(value / Math.max(before, after)) * 100}%`,
-                          }}
-                        />
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              </Reveal>
-            </li>
-          )
-        })}
-      </ul>
+                  <div>
+                    <h3 className="font-semibold text-white">{title}</h3>
+                    <p className="text-sm text-neutral-300">
+                      {text ??
+                        `${name}: ${show(after)} instead of ${show(before)}`}
+                    </p>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+          <a
+            href="/benchmarks"
+            onClick={go}
+            className="mt-6 inline-block text-sm font-medium text-white underline underline-offset-4 hover:text-amber-500"
+          >
+            See all results
+          </a>
+        </Reveal>
+      </div>
 
-      <a
-        href="/benchmarks"
-        onClick={go}
-        className="text-sm font-medium text-white underline underline-offset-4 hover:text-amber-500"
-      >
-        See all results and how they were measured
-      </a>
-
-      <ul className="grid w-full gap-4 md:grid-cols-3">
+      <ul className="grid gap-4 pt-4 md:grid-cols-3">
         {extras.map(({ icon: Icon, title, text, href }, i) => (
           <li key={title}>
             <Reveal delay={i * 150}>
