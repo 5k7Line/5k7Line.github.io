@@ -257,19 +257,6 @@ export function StartupConsole() {
           <RotateCcw />
         </Button>
       </div>
-      {/* The race: both bars grow on the same clock. */}
-      <div aria-hidden className="space-y-1.5 px-4 pt-4">
-        {servers.map(({ name, time }, i) => (
-          <div
-            key={name}
-            className={cn(
-              "h-1.5 rounded-[3px]",
-              i ? "bg-white" : "bg-orange-500"
-            )}
-            style={{ width: `${(Math.min(elapsed, time) / longest) * 100}%` }}
-          />
-        ))}
-      </div>
       <div
         id="console"
         role="tabpanel"

@@ -6,14 +6,10 @@ import { StartupConsole } from "@/components/startup-console"
 import { findBenchmark, ratioOf } from "@/lib/benchmarks"
 
 // The names of rows on the benchmarks page, which hold the numbers.
-const highlights: { row: string; title: string; text?: string }[] = [
-  {
-    row: "Startup with 128 Lua resources",
-    title: "Starts faster",
-    text: "The console shows both servers starting 128 resources.",
-  },
+const highlights = [
   { row: "Memory with 128 Lua resources", title: "Needs less memory" },
-  { row: "1,000 TriggerClientEvent", title: "Faster events to players" },
+  { row: "1,000 TriggerClientEvent", title: "Sends events faster" },
+  { row: "15,000 KVP reads", title: "Reads saved data faster" },
 ]
 
 const extras = [
@@ -47,7 +43,7 @@ export function Why({
 }) {
   return (
     <section className="mx-auto max-w-5xl scroll-mt-20 space-y-4 py-8">
-      <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[2fr_3fr] lg:grid-rows-[auto_1fr]">
+      <div className="grid items-center gap-8 lg:grid-cols-[2fr_3fr]">
         <Reveal>
           <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
             Why FXServer-Rust?
@@ -55,21 +51,8 @@ export function Why({
           <p className="mt-2 text-sm text-neutral-300 sm:text-base">
             Measured against the original FXServer on the same computer.
           </p>
-        </Reveal>
-
-        {/* On phones the console comes right after the title. */}
-        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <StartupConsole />
-          <p className="mt-3 text-xs/relaxed text-neutral-300">
-            The total times are real, the median of 5 starts. The lines between
-            are a replay. The time of FXServer includes its online license
-            check, Rust ran without one.
-          </p>
-        </div>
-
-        <Reveal>
-          <ul className="space-y-5">
-            {highlights.map(({ row: name, title, text }) => {
+          <ul className="mt-6 space-y-5">
+            {highlights.map(({ row: name, title }) => {
               const { group, row } = findBenchmark(name)
               const [, before, after, show] = row
               return (
@@ -80,8 +63,7 @@ export function Why({
                   <div>
                     <h3 className="font-semibold text-white">{title}</h3>
                     <p className="text-sm text-neutral-300">
-                      {text ??
-                        `${name}: ${show(after)} instead of ${show(before)}`}
+                      {name}: {show(after)} instead of {show(before)}
                     </p>
                   </div>
                 </li>
@@ -96,6 +78,15 @@ export function Why({
             See all results
           </a>
         </Reveal>
+
+        <div className="min-w-0">
+          <StartupConsole />
+          <p className="mt-3 text-xs/relaxed text-neutral-300">
+            Both start 128 Lua resources, in real time and timed to the median
+            of 5 starts. FXServer also checks its license online here, Rust does
+            not.
+          </p>
+        </div>
       </div>
 
       <ul className="grid gap-4 pt-4 md:grid-cols-3">
