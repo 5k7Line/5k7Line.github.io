@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 
 import dreamPvp from "@/assets/dream-pvp.webp"
 import phantomCapture from "@/assets/phantom-capture.png"
+import riseCity from "@/assets/rise-city.png"
 import { Reveal } from "@/components/reveal"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { repo, repoUrl } from "@/lib/repo"
@@ -25,6 +26,13 @@ const partners = [
     logo: phantomCapture,
     text: "Join the Phantom Capture community.",
     link: "https://phantomcapture.hu",
+  },
+  {
+    name: "Rise City RolePlay",
+    logo: riseCity,
+    logoClass: "max-h-20",
+    text: "Join the Rise City RolePlay community.",
+    link: "https://discord.gg/xGyWPWdAsF",
   },
 ]
 
@@ -162,7 +170,7 @@ export function Partners() {
     <section id="partners" className={section}>
       <Heading title="Partners" text="The communities we work with." />
       <ul className="flex flex-wrap justify-center gap-4">
-        {partners.map(({ name, logo, text, link }, i) => (
+        {partners.map(({ name, logo, logoClass, text, link }, i) => (
           <li key={name}>
             <Reveal delay={i * 150}>
               <div className="flex w-80 max-w-[calc(100vw-2rem)] flex-col items-center rounded-2xl border border-white/10 bg-neutral-900/90 p-5">
@@ -171,7 +179,10 @@ export function Partners() {
                     src={logo}
                     alt=""
                     draggable={false}
-                    className="pointer-events-none max-h-full max-w-full"
+                    className={cn(
+                      "pointer-events-none max-h-full max-w-full",
+                      logoClass
+                    )}
                   />
                 </div>
                 <h3 className="mt-5 font-semibold text-white">{name}</h3>
