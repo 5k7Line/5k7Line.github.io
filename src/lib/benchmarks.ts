@@ -16,26 +16,24 @@ export type Group = {
   rows: [string, number, number, (n: number) => string][]
 }
 
-const measuredWith =
-  "Rust was measured with Beta 52, while other programs were open on the computer."
+const measuredWith = "Rust was measured with Beta 55."
 
-// Source: docs/benchmarks.md of FxServer-Rust (Beta 52).
+// Source: docs/benchmarks.md of FxServer-Rust (Beta 55).
 export const groups: Group[] = [
   {
     title: "Startup and memory",
     notes: [
       measuredWith,
-      "The memory of JavaScript resources was measured with Beta 53.",
-      "The rows with stream files come from two starts of each server.",
+      "Each row is the median of five starts.",
       "FXServer also checked its license online at startup, Rust did not.",
     ],
     rows: [
-      ["Startup with 128 Lua resources", 1538, 571, ms(0)],
-      ["Startup with 8 JavaScript resources", 1331, 527, ms(0)],
-      ["First start with 1 GB of stream files", 4561, 327, ms(0)],
-      ["Second start with 1 GB of stream files", 1428, 160, ms(0)],
-      ["Memory with 128 Lua resources", 133, 61, megabytes],
-      ["Memory with 8 JavaScript resources", 106, 86, megabytes],
+      ["Startup with 128 Lua resources", 947, 340, ms(0)],
+      ["Startup with 8 JavaScript resources", 1602, 535, ms(0)],
+      ["First start with 1 GB of stream files", 5868, 445, ms(0)],
+      ["Second start with 1 GB of stream files", 2051, 215, ms(0)],
+      ["Memory with 128 Lua resources", 134, 59, megabytes],
+      ["Memory with 8 JavaScript resources", 104, 86, megabytes],
     ],
   },
   {
@@ -46,35 +44,35 @@ export const groups: Group[] = [
     ],
     higherIsBetter: true,
     rows: [
-      ["1 open connection", 973, 16219, requests],
-      ["8 open connections", 9102, 14509, requests],
-      ["32 open connections", 8111, 11983, requests],
-      ["8 workers, new connection each time", 3680, 4118, requests],
+      ["1 open connection", 1006, 13262, requests],
+      ["8 open connections", 9032, 15039, requests],
+      ["32 open connections", 9168, 10226, requests],
+      ["8 workers, new connection each time", 3606, 3432, requests],
     ],
   },
   {
     title: "Lua",
     notes: [measuredWith],
     rows: [
-      ["15,000 KVP reads", 9.49, 3.84, ms(2)],
-      ["25,000 GetConvarInt", 10.62, 5.55, ms(2)],
-      ["1,000 msgpack.unpack", 6.69, 3.01, ms(2)],
-      ["2,000 KVP changes", 16.68, 9.82, ms(2)],
-      ["1,000 GlobalState reads", 7.41, 3.68, ms(2)],
-      ["4,000 natives by hash", 0.76, 0.52, ms(2)],
-      ["4,000 natives by name", 1.14, 0.79, ms(2)],
-      ["5,000 rounds of resource information", 35.26, 24.47, ms(2)],
-      ["Math in a loop", 1.28, 1.04, ms(2)],
-      ["2,000 LoadResourceFile", 182.1, 136, ms(1)],
-      ["1,000 TriggerEvent", 18.28, 8.5, ms(2)],
-      ["25,000 GetResourceState", 4.03, 3.02, ms(2)],
-      ["25,000 GetHashKey", 2.94, 2.02, ms(2)],
-      ["1,000 msgpack.pack", 5.66, 1.77, ms(2)],
-      ["1,000 TriggerClientEvent", 6.79, 2.62, ms(2)],
-      ["300 KVP searches", 3.24, 2.28, ms(2)],
-      ["1,000 json.decode", 7.84, 5.02, ms(2)],
-      ["3 VerifyPasswordHash", 252.7, 268.5, ms(1)],
-      ["1,000 json.encode", 4.09, 2.04, ms(2)],
+      ["15,000 KVP reads", 11.34, 3.93, ms(2)],
+      ["25,000 GetConvarInt", 11.76, 5.7, ms(2)],
+      ["1,000 msgpack.unpack", 7.15, 3.01, ms(2)],
+      ["2,000 KVP changes", 19.83, 9.83, ms(2)],
+      ["1,000 GlobalState reads", 7.83, 3.39, ms(2)],
+      ["4,000 natives by hash", 0.79, 0.48, ms(2)],
+      ["4,000 natives by name", 1.28, 0.8, ms(2)],
+      ["5,000 rounds of resource information", 38.13, 26.95, ms(2)],
+      ["Math in a loop", 1.33, 1.01, ms(2)],
+      ["2,000 LoadResourceFile", 229.7, 126.3, ms(1)],
+      ["1,000 TriggerEvent", 21.38, 8.52, ms(2)],
+      ["25,000 GetResourceState", 4.64, 3.2, ms(2)],
+      ["25,000 GetHashKey", 3.08, 2.01, ms(2)],
+      ["1,000 msgpack.pack", 6.59, 1.61, ms(2)],
+      ["1,000 TriggerClientEvent", 7.5, 2.21, ms(2)],
+      ["300 KVP searches", 3.71, 2.26, ms(2)],
+      ["1,000 json.decode", 8.51, 5.19, ms(2)],
+      ["3 VerifyPasswordHash", 306.3, 314.4, ms(1)],
+      ["1,000 json.encode", 4.46, 2.05, ms(2)],
     ],
   },
 ]
