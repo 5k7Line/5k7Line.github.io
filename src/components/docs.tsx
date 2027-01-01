@@ -556,14 +556,15 @@ shutdown_after_ms = 300000`}</Code>
       },
     ],
     notes: [
-      "The scripts of an allowed protected resource run under your Windows account. Allow only resources you trust.",
+      "The scripts of an allowed protected resource run under your user account. Allow only resources you trust.",
       "Restart the server after a change.",
     ],
   },
   {
     path: "/docs/start_options",
     title: "Start options",
-    description: "What you can add when you start FXServer.exe.",
+    description:
+      "What you can add when you start FXServer.exe, or start.sh on Linux.",
     content: (
       <Rows
         rows={[
@@ -583,6 +584,14 @@ shutdown_after_ms = 300000`}</Code>
           [
             "--pack-fog-of-war INPUT OUTPUT",
             "Packs a Fog of War map that you built yourself.",
+          ],
+          [
+            "./start.sh --escrow",
+            "Linux: starts with your license key, for protected resources and the public list.",
+          ],
+          [
+            "./start.sh --online",
+            "Linux: lets other computers connect. --local turns it off again.",
           ],
         ]}
       />
