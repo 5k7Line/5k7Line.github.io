@@ -36,32 +36,44 @@ const partners = [
   },
 ]
 
-type Contributor = {
+type Account = { id: number; login: string; html_url: string; type: string }
+
+type Statistic = {
   total: number
   // Missing if the commits belong to no GitHub account.
-  author: { id: number; login: string; html_url: string; type: string } | null
+  author: Account | null
 }
 
 /** The numbers of GitHub's own contributors graph: the main branch without merge commits. */
+async function loadStatistics() {
+  const response = await fetch(
+    `https://api.github.com/repos/${repo}/stats/contributors`
+  )
+  // 202: GitHub counts again after every push to main, which can take minutes.
+  if (response.status !== 200) return []
+  const all: Statistic[] = await response.json()
+  return all.flatMap(({ total, author }) =>
+    author ? [{ ...author, total }] : []
+  )
+}
+
+/** Always ready, but counts merge commits too. */
+async function loadList() {
+  const response = await fetch(
+    `https://api.github.com/repos/${repo}/contributors?per_page=100`
+  )
+  if (!response.ok) return []
+  const all: (Account & { contributions: number })[] = await response.json()
+  return all.map((account) => ({ ...account, total: account.contributions }))
+}
+
 async function loadContributors() {
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const response = await fetch(
-      `https://api.github.com/repos/${repo}/stats/contributors`
-    )
-    // 202: GitHub is still counting.
-    if (response.status === 202) {
-      await new Promise((resolve) => setTimeout(resolve, 3000))
-      continue
-    }
-    if (!response.ok) break
-    const all: Contributor[] = await response.json()
-    return all
-      .flatMap(({ total, author }) =>
-        author && author.type !== "Bot" ? { ...author, total } : []
-      )
-      .sort((a, b) => b.total - a.total)
-  }
-  throw new Error("GitHub sent no contributors")
+  let all = await loadStatistics().catch(() => [])
+  if (!all.length) all = await loadList()
+  if (!all.length) throw new Error("GitHub sent no contributors")
+  return all
+    .filter(({ type }) => type !== "Bot")
+    .sort((a, b) => b.total - a.total)
 }
 
 const section = "flex scroll-mt-20 flex-col items-center gap-8 py-8 text-center"
