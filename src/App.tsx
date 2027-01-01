@@ -6,6 +6,7 @@ import logo from "@/assets/logo.png"
 import { Contributors, Partners } from "@/components/community"
 import { Docs, findTopic } from "@/components/docs"
 import { ScrollHint } from "@/components/scroll-hint"
+import { Why } from "@/components/why"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { repoUrl } from "@/lib/repo"
 import { scrollToSection } from "@/lib/scroll-to-section"
@@ -187,6 +188,7 @@ export function App() {
                 </a>
               </div>
             </section>
+            <Why go={go} />
             <Contributors />
             <Partners />
           </>
