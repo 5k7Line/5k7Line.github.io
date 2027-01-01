@@ -2,13 +2,14 @@ import type { MouseEvent } from "react"
 import { EyeOff, Package, ScanEye } from "lucide-react"
 
 import { Reveal } from "@/components/reveal"
-import { groups, ratioOf } from "@/lib/benchmarks"
+import { StartupConsole } from "@/components/startup-console"
+import { findBenchmark, ratioOf } from "@/lib/benchmarks"
 
 // The names of rows on the benchmarks page, which hold the numbers.
 const highlights = [
-  { row: "Startup with 128 Lua resources", title: "Starts faster" },
   { row: "Memory with 128 Lua resources", title: "Needs less memory" },
   { row: "1,000 TriggerClientEvent", title: "Sends events faster" },
+  { row: "15,000 KVP reads", title: "Reads saved data faster" },
 ]
 
 const extras = [
@@ -32,14 +33,6 @@ const extras = [
   },
 ]
 
-function find(name: string) {
-  for (const group of groups) {
-    const row = group.rows.find(([row]) => row === name)
-    if (row) return { group, row }
-  }
-  throw new Error(`No benchmark is called ${name}`)
-}
-
 const card =
   "flex h-full flex-col rounded-2xl border border-white/10 bg-neutral-900/90 p-5"
 
@@ -59,9 +52,18 @@ export function Why({
         </p>
       </Reveal>
 
+      <div className="w-full">
+        <StartupConsole />
+        <p className="mt-3 text-center text-xs/relaxed text-balance text-neutral-300">
+          Both start 128 Lua resources, in real time. Recorded console output,
+          timed to the median of 5 starts. FXServer also checks its license
+          online here, Rust does not.
+        </p>
+      </div>
+
       <ul className="grid w-full gap-4 md:grid-cols-3">
         {highlights.map(({ row: name, title }, i) => {
-          const { group, row } = find(name)
+          const { group, row } = findBenchmark(name)
           const [, before, after, show] = row
           return (
             <li key={name}>

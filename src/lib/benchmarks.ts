@@ -84,3 +84,12 @@ export type Row = Group["rows"][number]
 /** How many times better the right column is. */
 export const ratioOf = ({ higherIsBetter }: Group, [, before, after]: Row) =>
   higherIsBetter ? after / before : before / after
+
+/** A row of the benchmarks page by its name. */
+export function findBenchmark(name: string) {
+  for (const group of groups) {
+    const row = group.rows.find(([row]) => row === name)
+    if (row) return { group, row }
+  }
+  throw new Error(`No benchmark is called ${name}`)
+}
