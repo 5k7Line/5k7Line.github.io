@@ -736,7 +736,7 @@ export function Docs({ path, go }: { path: string; go: Go }) {
   return (
     <GoContext value={go}>
       {/* The page is always dark, so the shadcn components inside must be too. */}
-      <div className="dark mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 pt-8 pb-16 text-sm text-foreground lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="dark mx-auto grid w-full max-w-[90rem] grid-cols-1 gap-4 pt-8 pb-16 text-sm text-foreground lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)]">
         <nav
           aria-label="Docs"
           className="self-start rounded-2xl border bg-neutral-900/90 p-2 lg:sticky lg:top-24 lg:max-h-[calc(100svh-7rem)] lg:[scrollbar-width:thin] lg:[scrollbar-color:var(--color-neutral-700)_transparent] lg:overflow-y-auto"
@@ -791,7 +791,7 @@ export function Docs({ path, go }: { path: string; go: Go }) {
 
         <article
           key={topic.path}
-          className="min-w-0 self-start rounded-2xl border bg-neutral-900/90 p-5 leading-6 text-neutral-300 select-text sm:p-8"
+          className="min-w-0 self-start rounded-2xl border bg-neutral-900/90 p-5 leading-6 text-neutral-300 select-text sm:p-8 xl:p-10 xl:text-base/7"
         >
           <h1 className="text-3xl font-extrabold tracking-tight text-white">
             {topic.title}

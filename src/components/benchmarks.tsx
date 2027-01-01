@@ -167,8 +167,8 @@ function BestResult({ group }: { group: Group }) {
   const best = bestFirst(group)[0]
   const [name, before, after, show] = best
   return (
-    <div className="text-center">
-      <p className="flex justify-center text-7xl font-extrabold tracking-tight text-white tabular-nums [text-shadow:0_6px_20px_rgb(0_0_0/0.5)] sm:text-9xl">
+    <div>
+      <p className="flex text-7xl font-extrabold tracking-tight text-white tabular-nums [text-shadow:0_6px_20px_rgb(0_0_0/0.5)] sm:text-8xl">
         <SlidingNumber number={ratioOf(group, best)} decimalPlaces={2} />×
       </p>
       <p className="mt-2 font-semibold text-white sm:text-lg">{name}</p>
@@ -182,8 +182,8 @@ function BestResult({ group }: { group: Group }) {
 export function Benchmarks() {
   return (
     // The page is always dark, so the shadcn components inside must be too.
-    <section className="dark mx-auto flex w-full max-w-5xl flex-col items-center gap-8 pt-16 pb-16 text-foreground">
-      <div className="animate-in text-center duration-700 fill-mode-both fade-in slide-in-from-bottom-6">
+    <section className="dark mx-auto w-full max-w-[90rem] pt-16 pb-16 text-foreground">
+      <div className="animate-in duration-700 fill-mode-both fade-in slide-in-from-bottom-6">
         <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
           Benchmarks
         </h1>
@@ -194,7 +194,7 @@ export function Benchmarks() {
 
       <Tabs.Root
         defaultValue={groups[0].title}
-        className="flex w-full flex-col items-center gap-8"
+        className="mt-6 flex w-full flex-col items-start gap-8"
       >
         <Tabs.List
           aria-label="Benchmarks"
@@ -216,17 +216,18 @@ export function Benchmarks() {
             <Tabs.Panel
               key={group.title}
               value={group.title}
-              className="flex flex-col gap-8"
+              className="grid items-start gap-8 lg:grid-cols-[1fr_2fr]"
             >
               <BestResult group={group} />
 
-              <OtherResults group={group} />
-
-              <p className="mx-auto max-w-3xl text-center text-xs/relaxed text-balance text-neutral-300">
-                {group.notes.join(" ")} Differences below about 10% mean
-                nothing. Measured on January 1, 2027 with an Intel i7-13700H, 32
-                GB RAM and Windows 11.
-              </p>
+              <div className="min-w-0">
+                <OtherResults group={group} />
+                <p className="mt-4 text-xs/relaxed text-neutral-300">
+                  {group.notes.join(" ")} Differences below about 10% mean
+                  nothing. Measured on January 1, 2027 with an Intel i7-13700H,
+                  32 GB RAM and Windows 11.
+                </p>
+              </div>
             </Tabs.Panel>
           ))}
         </div>
