@@ -129,3 +129,41 @@
     @apply font-sans;
     }
 }
+
+/* Registered as an angle so the browser can animate it. */
+@property --embrace {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* On hover, two border arms start at the bottom center and meet at the top.
+   Not named border-*: cn() would treat it as a border color and drop it. */
+@utility embrace {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 3px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(
+      from calc(180deg - var(--embrace)),
+      var(--color-amber-700) calc(2 * var(--embrace)),
+      transparent 0
+    );
+    /* Cut out the middle, leaving only the ring. */
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    transition: --embrace 500ms ease-in-out;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    /* Past 180deg so the arms overlap; exactly 180 leaves a hairline gap at the top. */
+    --embrace: 182deg;
+  }
+}

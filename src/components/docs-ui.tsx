@@ -28,7 +28,7 @@ export function Text({ children }: { children: string }) {
       return (
         <code
           key={i}
-          className="rounded-sm bg-white/8 px-1.5 py-0.5 font-mono text-[0.8125rem] wrap-anywhere text-neutral-100"
+          className="rounded-sm bg-white/10 px-1.5 py-0.5 font-mono text-[0.8125rem] wrap-anywhere text-neutral-100"
         >
           {part.slice(1, -1)}
         </code>
@@ -93,10 +93,10 @@ export function Note({
   const Icon = warning ? TriangleAlert : Info
   return (
     <p
-      className={`flex gap-3 border-l-2 py-1 pl-4 ${warning ? "border-amber-500 text-amber-100" : "border-neutral-600"}`}
+      className={`flex gap-3 rounded-lg border p-4 ${warning ? "border-amber-500/25 bg-amber-500/10" : "bg-white/5"}`}
     >
       <Icon
-        className={`mt-1 size-4 shrink-0 ${warning ? "text-amber-500" : "text-neutral-500"}`}
+        className={`mt-1 size-4 shrink-0 ${warning ? "text-amber-400" : "text-neutral-400"}`}
       />
       <span>
         <Text>{children}</Text>
@@ -110,7 +110,7 @@ const tokens =
   /((?:#|-- ).*)|("[^"]*")|\b(true|false|on|off|allow|deny|\d+)\b|^([ \t]*\w+)/gm
 const tokenColors = [
   undefined,
-  "text-neutral-500",
+  "text-neutral-400",
   "text-emerald-300",
   "text-sky-300",
   "text-amber-400",
@@ -136,22 +136,22 @@ export function Code({ label, children }: { label: string; children: string }) {
   }
 
   return (
-    <figure className="overflow-hidden rounded-lg border bg-neutral-900">
-      <figcaption className="flex items-center justify-between py-1 pr-1 pl-4 text-xs text-neutral-500">
+    <figure className="overflow-hidden rounded-lg border bg-black/40">
+      <figcaption className="flex items-center justify-between border-b bg-white/5 py-1 pr-1 pl-4 text-xs text-neutral-400">
         {label}
         <Button
           variant="ghost"
           size="icon"
           aria-label={copied ? "Copied" : "Copy"}
           onClick={copy}
-          className="cursor-pointer text-neutral-500 hover:text-white"
+          className="cursor-pointer text-neutral-400 hover:text-white"
         >
           {copied ? <Check className="text-amber-500" /> : <Copy />}
         </Button>
       </figcaption>
       <pre
         tabIndex={0}
-        className="overflow-x-auto px-4 pb-4 font-mono text-[0.8125rem]/relaxed text-neutral-200"
+        className="overflow-x-auto p-4 font-mono text-[0.8125rem]/relaxed text-neutral-200"
       >
         {highlight(children)}
       </pre>
@@ -165,19 +165,19 @@ export type Row = [name: string, meaning: string, details?: string]
 /** linked: other pages can link to a row, so its name must be unique on the page. */
 export function Rows({ rows, linked }: { rows: Row[]; linked?: boolean }) {
   return (
-    <dl className="divide-y border-y">
+    <dl className="divide-y rounded-lg border">
       {rows.map(([name, meaning, details]) => (
         <div
           key={name}
           id={linked ? slug(name) : undefined}
-          className="grid scroll-mt-24 gap-x-6 gap-y-1 py-3 md:grid-cols-[15rem_minmax(0,1fr)]"
+          className="grid scroll-mt-24 gap-x-6 gap-y-1.5 px-4 py-3 md:grid-cols-[1fr_2fr]"
         >
           <dt>
-            <span className="font-mono text-[0.8125rem]/6 wrap-anywhere text-neutral-100">
+            <span className="font-mono text-[0.8125rem]/6 wrap-anywhere text-amber-400">
               {name}
             </span>
             {details && (
-              <span className="block text-xs text-neutral-500">{details}</span>
+              <span className="block text-xs text-neutral-400">{details}</span>
             )}
           </dt>
           <dd>
@@ -192,9 +192,7 @@ export function Rows({ rows, linked }: { rows: Row[]; linked?: boolean }) {
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="space-y-3">
-      <h3 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
-        {title}
-      </h3>
+      <h3 className="font-semibold text-white">{title}</h3>
       {children}
     </div>
   )

@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useState, type MouseEvent } from "react"
 import { flushSync } from "react-dom"
-import { Menu } from "lucide-react"
+import { FileText, Menu } from "lucide-react"
 
 import logo from "@/assets/logo.png"
 import { Contributors, Partners } from "@/components/community"
 import { Docs, findTopic } from "@/components/docs"
+import { ScrollHint } from "@/components/scroll-hint"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { repoUrl } from "@/lib/repo"
 import { scrollToSection } from "@/lib/scroll-to-section"
@@ -23,7 +24,11 @@ const links = [
   { label: "Docs", href: docsHome },
 ]
 
+// While it is empty, the Discord button in the footer is disabled.
 const discordUrl = "https://discord.gg/tCRgP7jRbD"
+
+const footerButton =
+  "h-9 bg-white/10 px-4 text-sm text-white hover:bg-white/20 hover:text-white"
 
 const firstPart = (path: string) => path.split("/")[1]
 
@@ -41,12 +46,10 @@ export function App() {
     if (location.pathname !== path)
       history.replaceState(null, "", path + location.search + location.hash)
     document.title =
-      firstPart(path) === "docs"
-        ? `${findTopic(path).title} - FXServer-Rust`
-        : path === "/benchmarks"
-          ? "Benchmarks - FXServer-Rust"
-          : "FXServer-Rust"
-  }, [path])
+      active && path !== "/home"
+        ? `${active.label} - FXServer-Rust`
+        : "FXServer-Rust"
+  }, [path, active])
 
   useEffect(() => {
     // The browser looked for the #section before React rendered it.
@@ -76,63 +79,71 @@ export function App() {
       href={href}
       onClick={go}
       aria-current={active?.href === href ? "page" : undefined}
-      className="rounded-md px-3 py-2 text-sm font-medium text-neutral-400 transition-colors hover:text-white aria-[current]:text-white"
+      className="rounded-md px-3 py-2 text-sm font-medium text-neutral-300 transition-colors hover:bg-white/10 hover:text-white aria-[current]:bg-white/10 aria-[current]:text-white"
     >
       {label}
     </a>
   ))
 
-  const download = (className: string) => (
-    <a
-      href={`${repoUrl}/releases`}
-      target="_blank"
-      rel="noreferrer"
-      className={cn(
-        buttonVariants(),
-        "cursor-pointer bg-white text-sm text-black hover:bg-neutral-200",
-        className
-      )}
-    >
-      Download
-    </a>
-  )
-
   return (
-    // The site is always dark, so the shadcn components inside must be too.
-    <div className="dark flex min-h-svh flex-col bg-neutral-950 text-foreground">
-      <header className="sticky top-0 z-10 border-b bg-neutral-950/85 px-4 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-5xl items-center gap-2">
-          <a href="/home" onClick={go} aria-label="FXServer-Rust">
-            <img src={logo} alt="" className="h-5 w-auto" />
-          </a>
-          <nav aria-label="Main" className="ml-6 hidden gap-1 md:flex">
-            {navLinks}
-          </nav>
-          {/* The first screen of the home page has its own button. */}
-          {path !== "/home" && download("ml-auto h-9 px-4")}
-          <Button
-            variant="ghost"
-            aria-label="Menu"
-            popoverTarget="mobile-menu"
-            className={cn(
-              "size-9 cursor-pointer text-white md:hidden",
-              path === "/home" && "ml-auto"
-            )}
+    <div className="flex min-h-svh flex-col p-4 select-none">
+      {/* Fixed, so the gradient keeps its shape however long the page gets. */}
+      <div className="fixed inset-0 -z-10 bg-neutral-900 bg-linear-to-br from-neutral-900 from-20% to-amber-700/75">
+        {/* The logo, repeated over the whole screen as a faint texture. */}
+        <svg aria-hidden className="size-full opacity-5">
+          <pattern
+            id="fx-texture"
+            width="120"
+            height="84"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(-12)"
           >
-            <Menu className="size-5" />
-          </Button>
-          <nav
-            id="mobile-menu"
-            popover="auto"
-            aria-label="Mobile"
-            onClick={(e) => e.currentTarget.hidePopover()}
-            className="inset-x-4 top-18 bottom-auto m-0 w-auto flex-col rounded-xl border bg-neutral-900 p-2 open:flex md:open:hidden"
-          >
-            {navLinks}
-          </nav>
-        </div>
+            <image href={logo} width="40" x="10" y="12" />
+            <image href={logo} width="40" x="70" y="54" />
+          </pattern>
+          <rect width="100%" height="100%" fill="url(#fx-texture)" />
+        </svg>
+      </div>
+      <header className="sticky top-4 z-10 mx-auto flex h-16 w-full max-w-5xl items-center gap-2 rounded-2xl border border-white/10 bg-neutral-900/80 px-4 backdrop-blur-md">
+        <img
+          src={logo}
+          alt="FXServer-Rust"
+          draggable={false}
+          className="pointer-events-none h-5 w-auto"
+        />
+        <nav aria-label="Main" className="ml-4 hidden gap-1 md:flex">
+          {navLinks}
+        </nav>
+        <a
+          href={`${repoUrl}/releases`}
+          target="_blank"
+          rel="noreferrer"
+          className={cn(
+            buttonVariants(),
+            "ml-auto h-9 cursor-pointer bg-white px-4 text-sm text-black hover:bg-neutral-200"
+          )}
+        >
+          Download
+        </a>
+        <Button
+          variant="ghost"
+          aria-label="Menu"
+          popoverTarget="mobile-menu"
+          className="size-9 cursor-pointer text-white hover:bg-white/10 hover:text-white md:hidden dark:hover:bg-white/10"
+        >
+          <Menu className="size-5" />
+        </Button>
+        <nav
+          id="mobile-menu"
+          popover="auto"
+          aria-label="Mobile"
+          onClick={(e) => e.currentTarget.hidePopover()}
+          className="inset-x-4 top-22 bottom-auto m-0 w-auto flex-col rounded-2xl border border-white/10 bg-neutral-900 p-2 open:flex md:open:hidden"
+        >
+          {navLinks}
+        </nav>
       </header>
-      <main className="flex-1 px-4">
+      <main className="flex-1">
         {path === "/benchmarks" ? (
           <Suspense>
             <Benchmarks />
@@ -141,25 +152,38 @@ export function App() {
           <Docs path={path} go={go} />
         ) : (
           <>
-            <section className="relative isolate mx-auto flex max-w-5xl flex-col items-center py-28 text-center sm:py-40">
-              <div className="absolute inset-0 -z-10 bg-radial from-amber-700/25 to-transparent to-60%" />
-              <h1 className="text-5xl font-extrabold tracking-tight text-white sm:text-7xl">
+            {/* 6rem is the header and page padding; pb-16 offsets the header, so the title sits at the true center. */}
+            <section className="flex min-h-[calc(100svh-6rem)] flex-col items-center justify-center gap-2 pb-16 text-center">
+              {/* paint-order draws the fill over the stroke, so only its outer 1px shows. */}
+              <h1 className="animate-in text-[clamp(1.75rem,6.5vw,5rem)] leading-tight font-extrabold tracking-tight whitespace-nowrap text-white duration-700 fill-mode-both [-webkit-text-stroke:2px_var(--color-neutral-900)] [paint-order:stroke_fill] [text-shadow:0_6px_20px_rgb(0_0_0/0.5)] fade-in slide-in-from-bottom-6">
                 FXServer-Rust
               </h1>
-              <p className="mt-4 text-base text-balance text-neutral-400 sm:text-lg">
-                A FiveM server written in Rust. One file, with txAdmin included.
+              <p className="animate-in text-sm text-balance text-neutral-300 delay-150 duration-700 fill-mode-both fade-in slide-in-from-bottom-6 sm:text-base">
+                An implementation of FXServer, the server behind FiveM, written
+                in Rust.
               </p>
-              <div className="mt-8 flex gap-3">
-                {download("h-10 px-5")}
+              <div className="mt-4 flex animate-in gap-3 delay-300 duration-700 fill-mode-both fade-in slide-in-from-bottom-6">
+                <a
+                  href={`${repoUrl}/releases`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={cn(
+                    buttonVariants(),
+                    "embrace h-10 cursor-pointer bg-white px-5 text-sm text-black hover:bg-white"
+                  )}
+                >
+                  Download
+                </a>
                 <a
                   href={docsHome}
                   onClick={go}
                   className={cn(
                     buttonVariants({ variant: "outline" }),
-                    "h-10 cursor-pointer px-5 text-sm text-white"
+                    "h-10 cursor-pointer gap-2 border-white/20 px-5 text-sm text-white hover:bg-white/15 hover:text-white dark:hover:bg-white/15"
                   )}
                 >
-                  Get started
+                  <FileText className="size-4" />
+                  Docs
                 </a>
               </div>
             </section>
@@ -168,26 +192,52 @@ export function App() {
           </>
         )}
       </main>
-      <footer className="mt-16 border-t px-4">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 py-6 text-sm text-neutral-500">
-          <p className="mr-auto">© {new Date().getFullYear()} FXServer-Rust</p>
-          {[
-            ["Apache-2.0 license", `${repoUrl}/blob/main/LICENSE`],
-            ["GitHub", repoUrl],
-            ["Discord", discordUrl],
-          ].map(([label, href]) => (
+      <footer className="mx-auto mt-8 flex w-full max-w-5xl flex-col items-center gap-4 rounded-2xl border border-white/10 bg-neutral-900/80 px-4 py-4 text-sm text-neutral-400 md:flex-row">
+        <img
+          src={logo}
+          alt=""
+          draggable={false}
+          className="pointer-events-none h-5 w-auto"
+        />
+        <p className="text-center">
+          © {new Date().getFullYear()} FXServer-Rust. Released under the{" "}
+          <a
+            href={`${repoUrl}/blob/main/LICENSE`}
+            target="_blank"
+            rel="noreferrer"
+            className="text-white underline underline-offset-4 hover:text-amber-500"
+          >
+            Apache-2.0 license
+          </a>
+          .
+        </p>
+        <div className="flex gap-2 md:ml-auto">
+          <a
+            href={repoUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={cn(buttonVariants(), footerButton)}
+          >
+            Github
+          </a>
+          {discordUrl ? (
             <a
-              key={label}
-              href={href}
+              href={discordUrl}
               target="_blank"
               rel="noreferrer"
-              className="transition-colors hover:text-white"
+              className={cn(buttonVariants(), footerButton)}
             >
-              {label}
+              Discord
             </a>
-          ))}
+          ) : (
+            <Button disabled className={footerButton}>
+              Discord
+            </Button>
+          )}
         </div>
       </footer>
+      {/* On the docs the arrow would cover the text. */}
+      {firstPart(path) !== "docs" && <ScrollHint />}
     </div>
   )
 }

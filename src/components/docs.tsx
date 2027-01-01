@@ -730,111 +730,85 @@ export function findTopic(path: string) {
   return topics.find((topic) => topic.path === to) ?? topics[0]
 }
 
-const navLink =
-  "block rounded-md px-3 py-1.5 text-neutral-400 transition-colors hover:text-white aria-[current]:bg-white/8 aria-[current]:font-medium aria-[current]:text-white"
-
 export function Docs({ path, go }: { path: string; go: Go }) {
   const topic = findTopic(path)
 
   return (
     <GoContext value={go}>
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-x-12 gap-y-8 py-10 text-sm lg:grid-cols-[13rem_minmax(0,1fr)]">
+      {/* The page is always dark, so the shadcn components inside must be too. */}
+      <div className="dark mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 pt-8 pb-16 text-sm text-foreground lg:grid-cols-[15rem_minmax(0,1fr)]">
         <nav
           aria-label="Docs"
-          className="self-start lg:sticky lg:top-24 lg:max-h-[calc(100svh-7rem)] lg:[scrollbar-width:none] lg:overflow-y-auto"
+          className="self-start rounded-2xl border bg-neutral-900/90 p-2 lg:sticky lg:top-24 lg:max-h-[calc(100svh-7rem)] lg:[scrollbar-width:thin] lg:[scrollbar-color:var(--color-neutral-700)_transparent] lg:overflow-y-auto"
         >
-          {/* A list of links would fill the whole screen of a phone. */}
-          <select
-            aria-label="Docs page"
-            value={topic.path}
-            onChange={(event) => {
-              const link = document.querySelector<HTMLAnchorElement>(
-                `nav a[href="${event.target.value}"]`
-              )
-              link?.click()
-            }}
-            className="w-full rounded-lg border bg-neutral-900 px-3 py-2.5 text-base text-white lg:hidden"
-          >
-            {groups.map(({ title, topics }) => (
-              <optgroup key={title} label={title}>
-                {topics.map(({ path, title }) => (
-                  <option key={path} value={path}>
-                    {title}
-                  </option>
+          {groups.map(({ title, topics }) => (
+            <div key={title} className="mb-2">
+              <h2 className="px-3 pt-2 pb-1 text-xs font-semibold text-neutral-500">
+                {title}
+              </h2>
+              <ul className="grid grid-cols-2 gap-1 lg:grid-cols-1">
+                {topics.map(({ path, title, sections }) => (
+                  <li key={path}>
+                    <a
+                      href={path}
+                      onClick={go}
+                      aria-current={path === topic.path ? "page" : undefined}
+                      className="block rounded-lg px-3 py-2 font-medium text-neutral-300 transition-colors hover:bg-white/10 hover:text-white aria-[current]:bg-white/10 aria-[current]:text-white"
+                    >
+                      {title}
+                    </a>
+                    {path === topic.path && sections && (
+                      // The browser marks the link of the section in view.
+                      <ul className="my-1 ml-3 hidden border-l [scroll-target-group:auto] lg:block">
+                        {sections.map(({ title }) => (
+                          <li key={title}>
+                            <a
+                              href={`${path}#${slug(title)}`}
+                              onClick={go}
+                              className="-ml-px block border-l border-transparent py-1.5 pr-2 pl-3 text-[0.8125rem]/5 wrap-anywhere text-neutral-400 transition-colors hover:text-white [&:target-current]:border-amber-500 [&:target-current]:text-amber-400"
+                            >
+                              {title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
                 ))}
-              </optgroup>
-            ))}
-          </select>
-          <div className="hidden space-y-6 lg:block">
-            {groups.map(({ title, topics }) => (
-              <div key={title}>
-                <h2 className="mb-1.5 px-3 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
-                  {title}
-                </h2>
-                <ul className="space-y-0.5">
-                  {topics.map(({ path, title, sections }) => (
-                    <li key={path}>
-                      <a
-                        href={path}
-                        onClick={go}
-                        aria-current={path === topic.path ? "page" : undefined}
-                        className={navLink}
-                      >
-                        {title}
-                      </a>
-                      {path === topic.path && sections && (
-                        // The browser marks the link of the section in view.
-                        <ul className="my-1.5 ml-3 border-l [scroll-target-group:auto]">
-                          {sections.map(({ title }) => (
-                            <li key={title}>
-                              <a
-                                href={`${path}#${slug(title)}`}
-                                onClick={go}
-                                className="-ml-px block border-l border-transparent py-1 pl-3 text-[0.8125rem]/5 wrap-anywhere text-neutral-500 transition-colors hover:text-white [&:target-current]:border-amber-500 [&:target-current]:text-amber-400"
-                              >
-                                {title}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <a
-              href={`${repoUrl}/tree/main/docs`}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-1 px-3 text-neutral-500 transition-colors hover:text-white"
-            >
-              More on GitHub
-              <ArrowUpRight className="size-3.5" />
-            </a>
-          </div>
+              </ul>
+            </div>
+          ))}
+          <a
+            href={`${repoUrl}/tree/main/docs`}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 flex items-center justify-between border-t px-3 pt-3 pb-1.5 text-neutral-400 transition-colors hover:text-white"
+          >
+            Full docs on GitHub
+            <ArrowUpRight className="size-4 shrink-0" />
+          </a>
         </nav>
 
         <article
           key={topic.path}
-          className="min-w-0 pb-8 text-[0.9375rem]/7 text-neutral-300"
+          className="min-w-0 self-start rounded-2xl border bg-neutral-900/90 p-5 leading-6 text-neutral-300 select-text sm:p-8"
         >
-          <h1 className="text-3xl font-bold tracking-tight text-white">
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">
             {topic.title}
           </h1>
           <p className="mt-2 text-base text-neutral-400">
             <Text>{topic.description}</Text>
           </p>
           {topic.content && (
-            <div className="mt-8 space-y-4">{topic.content}</div>
+            <div className="mt-6 space-y-4">{topic.content}</div>
           )}
           {topic.sections?.map(({ title, content }) => (
             <section
               key={title}
               id={slug(title)}
-              className="mt-12 scroll-mt-24 space-y-4"
+              className="mt-8 scroll-mt-24 space-y-4 border-t pt-8"
             >
-              <h2 className="text-xl font-semibold tracking-tight wrap-anywhere text-white">
+              <h2 className="text-lg font-semibold tracking-tight wrap-anywhere text-white">
                 {title}
               </h2>
               {content}
