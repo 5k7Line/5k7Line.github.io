@@ -29,6 +29,7 @@ const groups: Group[] = [
     title: "Startup and memory",
     notes: [
       measuredWith,
+      "The memory of JavaScript resources was measured with Beta 53.",
       "The rows with stream files come from two starts of each server.",
       "FXServer also checked its license online at startup, Rust did not.",
     ],
@@ -38,7 +39,7 @@ const groups: Group[] = [
       ["First start with 1 GB of stream files", 4561, 327, ms(0)],
       ["Second start with 1 GB of stream files", 1428, 160, ms(0)],
       ["Memory with 128 Lua resources", 133, 61, megabytes],
-      ["Memory with 8 JavaScript resources", 106, 114, megabytes],
+      ["Memory with 8 JavaScript resources", 106, 86, megabytes],
     ],
   },
   {
