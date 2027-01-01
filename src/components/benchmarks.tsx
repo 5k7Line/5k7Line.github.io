@@ -23,12 +23,16 @@ type Group = {
 const measuredWith =
   "Rust was measured with Beta 49, while a game was open on the computer."
 
-// Source: docs/benchmarks.md of FxServer-Rust (Beta 49).
+const updatedWith = (rows: string) =>
+  `${rows} were measured with Beta 51 on January 1, 2027, when the computer was less busy. FXServer was not measured again.`
+
+// Source: docs/benchmarks.md of FxServer-Rust (Beta 49 and Beta 51).
 const groups: Group[] = [
   {
     title: "Startup and memory",
     notes: [
       measuredWith,
+      updatedWith("The Rust memory rows"),
       "The rows with stream files come from one start of FXServer and two of Rust.",
       "FXServer also checked its license online at startup, Rust did not.",
     ],
@@ -37,8 +41,8 @@ const groups: Group[] = [
       ["Startup with 8 JavaScript resources", 717, 313, ms(0)],
       ["First start with 1 GB of stream files", 18000, 3400, ms(0)],
       ["Second start with 1 GB of stream files", 814, 136, ms(0)],
-      ["Memory with 128 Lua resources", 133, 81, megabytes],
-      ["Memory with 8 JavaScript resources", 104, 136, megabytes],
+      ["Memory with 128 Lua resources", 133, 61, megabytes],
+      ["Memory with 8 JavaScript resources", 104, 115, megabytes],
     ],
   },
   {
@@ -57,27 +61,32 @@ const groups: Group[] = [
   },
   {
     title: "Lua",
-    notes: [measuredWith],
+    notes: [
+      measuredWith,
+      updatedWith(
+        "The Rust rows for JSON, MessagePack, events, GlobalState, KVP searches and GetHashKey"
+      ),
+    ],
     rows: [
       ["15,000 KVP reads", 10.63, 4.5, ms(2)],
       ["25,000 GetConvarInt", 12.84, 6.76, ms(2)],
-      ["1,000 msgpack.unpack", 7.41, 4.51, ms(2)],
+      ["1,000 msgpack.unpack", 7.41, 2.78, ms(2)],
       ["2,000 KVP changes", 18.48, 9.84, ms(2)],
-      ["1,000 GlobalState reads", 7.94, 5.72, ms(2)],
+      ["1,000 GlobalState reads", 7.94, 3.47, ms(2)],
       ["4,000 natives by hash", 0.81, 0.57, ms(2)],
       ["4,000 natives by name", 1.18, 0.92, ms(2)],
       ["5,000 rounds of resource information", 40.85, 30.95, ms(2)],
       ["Math in a loop", 1.36, 1.14, ms(2)],
       ["2,000 LoadResourceFile", 191, 138.4, ms(1)],
-      ["1,000 TriggerEvent", 21.49, 17.6, ms(2)],
+      ["1,000 TriggerEvent", 21.49, 8.03, ms(2)],
       ["25,000 GetResourceState", 4.52, 3.69, ms(2)],
-      ["25,000 GetHashKey", 2.95, 3.03, ms(2)],
-      ["1,000 msgpack.pack", 6.46, 6.32, ms(2)],
-      ["1,000 TriggerClientEvent", 7.34, 7.14, ms(2)],
-      ["300 KVP searches", 3.29, 3.32, ms(2)],
-      ["1,000 json.decode", 9.54, 9, ms(2)],
+      ["25,000 GetHashKey", 2.95, 1.95, ms(2)],
+      ["1,000 msgpack.pack", 6.46, 1.56, ms(2)],
+      ["1,000 TriggerClientEvent", 7.34, 2.24, ms(2)],
+      ["300 KVP searches", 3.29, 2.17, ms(2)],
+      ["1,000 json.decode", 9.54, 4.58, ms(2)],
       ["3 VerifyPasswordHash", 284.7, 289.4, ms(1)],
-      ["1,000 json.encode", 4.39, 5.9, ms(2)],
+      ["1,000 json.encode", 4.39, 1.88, ms(2)],
     ],
   },
 ]
