@@ -42,10 +42,10 @@ export function Why({
   go: (event: MouseEvent<HTMLAnchorElement>) => void
 }) {
   return (
-    <section className="mx-auto max-w-5xl scroll-mt-20 space-y-4 py-8">
-      <div className="grid items-center gap-8 lg:grid-cols-[2fr_3fr]">
+    <section className="mx-auto max-w-[90rem] scroll-mt-20 space-y-4 py-8">
+      <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.7fr] xl:gap-14">
         <Reveal>
-          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl xl:text-5xl">
             Why FXServer-Rust?
           </h2>
           <p className="mt-2 text-sm text-neutral-300 sm:text-base">
@@ -57,11 +57,13 @@ export function Why({
               const [, before, after, show] = row
               return (
                 <li key={name} className="flex items-center gap-4">
-                  <p className="w-20 shrink-0 text-4xl font-extrabold tracking-tight text-orange-500 tabular-nums">
+                  <p className="w-20 shrink-0 text-4xl font-extrabold tracking-tight text-orange-500 tabular-nums xl:w-28 xl:text-5xl">
                     {ratioOf(group, row).toFixed(1)}×
                   </p>
                   <div>
-                    <h3 className="font-semibold text-white">{title}</h3>
+                    <h3 className="font-semibold text-white xl:text-lg">
+                      {title}
+                    </h3>
                     <p className="text-sm text-neutral-300">
                       {name}: {show(after)} instead of {show(before)}
                     </p>

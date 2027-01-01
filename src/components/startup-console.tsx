@@ -149,7 +149,7 @@ const servers: { name: string; time: number; lines: Line[] }[] = [
 ]
 
 const longest = Math.max(...servers.map(({ time }) => time))
-const visibleLines = 13
+const visibleLines = 20
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(2)} s`
 
@@ -261,10 +261,10 @@ export function StartupConsole() {
         id="console"
         role="tabpanel"
         aria-labelledby={`console-tab-${active}`}
-        className="flex h-80 flex-col justify-end overflow-hidden p-4 font-mono text-[0.6875rem]/5 text-neutral-300 sm:text-xs/5"
+        className="flex h-80 flex-col justify-end overflow-hidden p-4 font-mono text-[0.6875rem]/5 text-neutral-300 sm:text-xs/5 lg:h-[32rem] lg:p-6 lg:text-sm/6"
       >
         {printed.slice(-visibleLines).map(({ parts }, i) => (
-          <p key={i} aria-hidden className="truncate whitespace-pre">
+          <p key={i} aria-hidden className="shrink-0 truncate whitespace-pre">
             {parts.map(([text, color], i) => (
               <span key={i} style={{ color }}>
                 {text}
@@ -272,7 +272,10 @@ export function StartupConsole() {
             ))}
           </p>
         ))}
-        <p aria-live="polite" className="h-5 font-semibold text-orange-500">
+        <p
+          aria-live="polite"
+          className="h-5 shrink-0 font-semibold text-orange-500 lg:h-6"
+        >
           {ready && `${name} is ready after ${seconds(time)}`}
         </p>
       </div>

@@ -74,6 +74,9 @@ export function App() {
     document.getElementById(hash.slice(1))?.scrollIntoView()
   }
 
+  // The home page uses more of a wide screen than the pages to read.
+  const width = path === "/home" ? "max-w-[90rem]" : "max-w-5xl"
+
   const navLinks = links.map(({ label, href }) => (
     <a
       key={label}
@@ -105,7 +108,12 @@ export function App() {
           <rect width="100%" height="100%" fill="url(#fx-texture)" />
         </svg>
       </div>
-      <header className="sticky top-4 z-10 mx-auto flex h-16 w-full max-w-5xl items-center gap-2 rounded-2xl border border-white/10 bg-neutral-900/80 px-4 backdrop-blur-md">
+      <header
+        className={cn(
+          "sticky top-4 z-10 mx-auto flex h-16 w-full items-center gap-2 rounded-2xl border border-white/10 bg-neutral-900/80 px-4 backdrop-blur-md",
+          width
+        )}
+      >
         <img
           src={logo}
           alt="FXServer-Rust"
@@ -194,7 +202,12 @@ export function App() {
           </>
         )}
       </main>
-      <footer className="mx-auto mt-8 flex w-full max-w-5xl flex-col items-center gap-4 rounded-2xl border border-white/10 bg-neutral-900/80 px-4 py-4 text-sm text-neutral-400 md:flex-row">
+      <footer
+        className={cn(
+          "mx-auto mt-8 flex w-full flex-col items-center gap-4 rounded-2xl border border-white/10 bg-neutral-900/80 px-4 py-4 text-sm text-neutral-400 md:flex-row",
+          width
+        )}
+      >
         <img
           src={logo}
           alt=""

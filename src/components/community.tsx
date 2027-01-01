@@ -76,7 +76,7 @@ async function loadContributors() {
     .sort((a, b) => b.total - a.total)
 }
 
-const section = "flex scroll-mt-20 flex-col items-center gap-8 py-8 text-center"
+const section = "mx-auto flex max-w-[90rem] scroll-mt-20 flex-col gap-8 py-8"
 
 function Heading({ title, text }: { title: string; text: string }) {
   return (
@@ -139,7 +139,7 @@ export function Contributors() {
           See the contributors on GitHub
         </a>
       )}
-      <ul className="flex flex-wrap justify-center gap-4">
+      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {people.map(({ id, login, html_url, total }, i) => (
           <li key={id}>
             <Reveal delay={Math.min(i, 5) * 100}>
@@ -147,7 +147,7 @@ export function Contributors() {
                 href={customLinks[login] ?? html_url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex w-36 flex-col items-center gap-3 rounded-2xl border border-white/10 bg-neutral-900/90 px-3 py-5 text-sm font-medium wrap-anywhere text-white transition-colors hover:border-amber-700 sm:w-44"
+                className="flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-neutral-900/90 px-3 py-5 text-center text-sm font-medium wrap-anywhere text-white transition-colors hover:border-amber-700"
               >
                 <span className="relative">
                   <img
@@ -181,11 +181,11 @@ export function Partners() {
   return (
     <section id="partners" className={section}>
       <Heading title="Partners" text="The communities we work with." />
-      <ul className="flex flex-wrap justify-center gap-4">
+      <ul className="grid gap-4 md:grid-cols-3">
         {partners.map(({ name, logo, logoClass, text, link }, i) => (
           <li key={name}>
             <Reveal delay={i * 150}>
-              <div className="flex w-80 max-w-[calc(100vw-2rem)] flex-col items-center rounded-2xl border border-white/10 bg-neutral-900/90 p-5">
+              <div className="flex flex-col items-center rounded-2xl border border-white/10 bg-neutral-900/90 p-5 text-center">
                 <div className="flex h-44 w-full items-center justify-center rounded-xl bg-black/40 p-5">
                   <img
                     src={logo}
