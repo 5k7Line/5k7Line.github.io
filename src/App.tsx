@@ -236,7 +236,8 @@ export function App() {
           )}
         </div>
       </footer>
-      <ScrollHint />
+      {/* On the docs the arrow would cover the text. */}
+      {firstPart(path) !== "docs" && <ScrollHint />}
     </div>
   )
 }
