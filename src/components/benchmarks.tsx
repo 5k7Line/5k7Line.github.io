@@ -14,8 +14,8 @@ const barGap = 0.6
 // Room for the value behind the longest bar.
 const valueWidth = 60
 
-const leftColor = "var(--color-neutral-500)"
-const rightColor = "var(--color-white)"
+const leftColor = "var(--color-white)"
+const rightColor = "var(--color-orange-500)"
 
 /** The name and the ratio above each pair of bars, and the value behind each bar. */
 function BarLabels() {
