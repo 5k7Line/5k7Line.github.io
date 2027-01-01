@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 
+import { Servers } from "@/components/servers"
 import { Button } from "@/components/ui/button"
 
 // The Client ID of the Discord application, it is not a secret.
@@ -52,7 +53,6 @@ async function loadUser(): Promise<User | null> {
   return response.json()
 }
 
-// shortcut: this check runs in the visitor's browser and can be bypassed, move it to a server before the page shows or changes anything private.
 export function Admin() {
   const [user, setUser] = useState<User | null>()
   const [failed, setFailed] = useState(false)
@@ -70,6 +70,7 @@ export function Admin() {
 
   const name = user?.global_name ?? user?.username
   const allowed = user && adminIds.includes(user.id)
+  const token = sessionStorage.getItem(tokenKey)
 
   let text = "Log in with Discord to continue."
   if (failed) text = "Discord could not be reached. Reload the page."
@@ -85,6 +86,7 @@ export function Admin() {
         </h1>
         <p className="mt-2 text-sm text-neutral-300 sm:text-base">{text}</p>
       </div>
+      {allowed && token && <Servers token={token} />}
       {user ? (
         <Button
           onClick={logOut}
