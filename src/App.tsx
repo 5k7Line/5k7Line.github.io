@@ -17,6 +17,10 @@ const Benchmarks = lazy(() =>
   import("@/components/benchmarks").then((m) => ({ default: m.Benchmarks }))
 )
 
+const Admin = lazy(() =>
+  import("@/components/admin").then((m) => ({ default: m.Admin }))
+)
+
 const docsHome = "/docs/setup"
 
 const links = [
@@ -149,6 +153,10 @@ export function App() {
           <Suspense>
             <Benchmarks />
           </Suspense>
+        ) : path === "/admin" ? (
+          <Suspense>
+            <Admin />
+          </Suspense>
         ) : firstPart(path) === "docs" ? (
           <Docs path={path} go={go} />
         ) : (
@@ -238,8 +246,8 @@ export function App() {
           )}
         </div>
       </footer>
-      {/* On the docs the arrow would cover the text. */}
-      {firstPart(path) !== "docs" && <ScrollHint />}
+      {/* On the docs the arrow would cover the text, the admin page has nothing below. */}
+      {!["docs", "admin"].includes(firstPart(path)) && <ScrollHint />}
     </div>
   )
 }

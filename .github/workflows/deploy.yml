@@ -29,7 +29,7 @@ jobs:
       - run: bun run build
       # GitHub Pages has no fallback to index.html: give every page its own copy, and 404.html to the rest.
       - run: |
-          for page in 404 home benchmarks docs/index $(grep -oP 'path: "/\K[^"]+' src/components/docs.tsx); do
+          for page in 404 home benchmarks admin docs/index $(grep -oP 'path: "/\K[^"]+' src/components/docs.tsx); do
             mkdir -p "dist/$(dirname "$page")"
             cp dist/index.html "dist/$page.html"
           done
