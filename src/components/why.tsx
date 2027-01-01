@@ -67,7 +67,7 @@ export function Why({
             <li key={name}>
               <Reveal delay={i * 150}>
                 <div className={card}>
-                  <p className="w-fit bg-linear-to-r from-orange-500 to-amber-300 bg-clip-text text-5xl font-extrabold tracking-tight text-transparent tabular-nums">
+                  <p className="text-5xl font-extrabold tracking-tight text-orange-500 tabular-nums">
                     {ratioOf(group, row).toFixed(1)}×
                   </p>
                   <h3 className="mt-2 font-semibold text-white">{title}</h3>
@@ -82,7 +82,7 @@ export function Why({
                       {
                         label: "Rust",
                         value: after,
-                        bar: "bg-linear-to-r from-orange-600 to-amber-400 shadow-[0_0_14px] shadow-orange-500/60",
+                        bar: "bg-orange-500",
                       },
                     ].map(({ label, value, bar }) => (
                       <div key={label}>
