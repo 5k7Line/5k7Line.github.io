@@ -58,11 +58,16 @@ const groups: { title: string; topics: Topic[] }[] = [
               <>
                 <P>
                   Needs x64 Linux with glibc 2.35 or newer, `curl` and
-                  `xz-utils`. txAdmin is not included.
+                  `xz-utils`.
                 </P>
                 <Code label="Shell">{`tar -xzf FXServer-linux-x64.tar.gz
 cd FXServer
-./start.sh`}</Code>
+./start.sh --txadmin`}</Code>
+                <P>
+                  Open `http://127.0.0.1:40120` and enter the PIN from the
+                  console. For other ways to start, see [Start
+                  options](/docs/start_options#start-sh-on-linux).
+                </P>
                 <Note>
                   No player has joined a Linux server yet. Use it for
                   development.
@@ -240,7 +245,7 @@ ensure vMenu.Enhanced`}</Code>
                 "The permission cannot be added from the console of a running server.",
                 "The scripts run in the original Cfx runtime, in a separate process. If it crashes, the server keeps running.",
                 "On Linux, run `./start.sh --cfx` once. It downloads the runtime. Windows does that by itself.",
-                "References to a `.net.dll` file of another resource are not supported.",
+                "`@other-resource/file.net.dll` in the manifest loads an assembly of another resource. Only the resource that loads it needs the permission.",
               ]}
             />
           </>
@@ -329,6 +334,135 @@ end)`}
                 example={`RegisterCommand("wallhacktest", function(source, args)
   SetPlayerDecoy(args[1], 600000)
 end, true)`}
+              />
+            ),
+          },
+          {
+            title: "GetPlayersInRadius",
+            content: (
+              <Entry
+                text="Lists the players near a place."
+                syntax="GetPlayersInRadius(x, y, z, radius)"
+                arguments={[
+                  [
+                    "x, y, z",
+                    "The place. In Lua a `vector3` works too, in JavaScript write `...coords`.",
+                    "numbers",
+                  ],
+                  ["radius", "Meters around the place.", "number"],
+                ]}
+                returns="A list of server IDs, the nearest first."
+                hash="0x9AF09E1F"
+                notes={[
+                  "A player in a vehicle counts at the place of the vehicle.",
+                  "Players without a ped are left out. Without OneSync the list is empty.",
+                  "Players in other routing buckets are in the list too.",
+                ]}
+                example={`RegisterCommand("nearby", function(source)
+  if source == 0 then return end
+  local coords = GetEntityCoords(GetPlayerPed(source))
+  for _, player in ipairs(GetPlayersInRadius(coords, 20.0)) do
+    print(GetPlayerName(player))
+  end
+end, true)`}
+              />
+            ),
+          },
+          {
+            title: "GetPlayersInBucket",
+            content: (
+              <Entry
+                text="Lists the players in a routing bucket."
+                syntax="GetPlayersInBucket(bucket)"
+                arguments={[
+                  [
+                    "bucket",
+                    "The routing bucket. Players start in `0`.",
+                    "number",
+                  ],
+                ]}
+                returns="A list of server IDs."
+                hash="0x95A96D6F"
+                example={`for _, player in ipairs(GetPlayersInBucket(5)) do
+  SetPlayerRoutingBucket(player, 0)
+end`}
+              />
+            ),
+          },
+          {
+            title: "TriggerClientEventInRadius",
+            content: (
+              <Entry
+                text="Sends an event only to the players near a place."
+                syntax="TriggerClientEventInRadius(event, x, y, z, radius, ...)"
+                arguments={[
+                  ["event", "Name of the client event.", "string"],
+                  [
+                    "x, y, z, radius",
+                    "The same as in [`GetPlayersInRadius`](/docs/natives#getplayersinradius), which also picks the players.",
+                    "numbers",
+                  ],
+                  ["...", "What the event gets.", "any, optional"],
+                ]}
+                returns="How many players got the event."
+                example={`local bank = vector3(150.0, -1040.0, 29.4)
+TriggerClientEventInRadius("alarm:start", bank, 50.0, "bank")`}
+              />
+            ),
+          },
+          {
+            title: "HasLineOfSight",
+            content: (
+              <Entry
+                text="Tells whether a wall is between two points. It needs [`sv_mapNatives`](/docs/settings#sv-mapnatives)."
+                syntax="HasLineOfSight(x1, y1, z1, x2, y2, z2)"
+                arguments={[
+                  [
+                    "x1, y1, z1",
+                    "The first point. In Lua a `vector3` works too, in JavaScript write `...coords`.",
+                    "numbers",
+                  ],
+                  ["x2, y2, z2", "The second point.", "numbers"],
+                ]}
+                returns="`false` if a wall is between them. Otherwise `1` in Lua, so use it as a condition and do not compare it with `true`."
+                hash="0x853295B7"
+                notes={[
+                  "Walls, props and the custom maps of started resources block the view. Glass, fences, doors, vehicles and players do not.",
+                  "A ped has its coordinates at the hip. Add about `0.6` to `z` for the eyes.",
+                ]}
+                example={`RegisterCommand("seesbank", function(source)
+  if source == 0 then return end
+  local eyes = GetEntityCoords(GetPlayerPed(source)) + vector3(0.0, 0.0, 0.6)
+  if HasLineOfSight(eyes, vector3(150.0, -1040.0, 29.4)) then
+    print(GetPlayerName(source) .. " can see the counter")
+  end
+end, true)`}
+              />
+            ),
+          },
+          {
+            title: "GetGroundZ",
+            content: (
+              <Entry
+                text="Gives the height of the first surface below a point. It needs [`sv_mapNatives`](/docs/settings#sv-mapnatives)."
+                syntax="GetGroundZ(x, y, z)"
+                arguments={[
+                  [
+                    "x, y, z",
+                    "The point to look down from. With a high `z`, such as `1000.0`, you get the topmost surface, which can be a roof or a bridge.",
+                    "numbers",
+                  ],
+                ]}
+                returns="The height, or `nil` if there is no surface."
+                hash="0x744F6F52"
+                notes={[
+                  "It finds no floor inside the buildings of the game, because the map files only have their walls. Floors of maps in started resources are found.",
+                  "Water does not count.",
+                ]}
+                example={`local ground = GetGroundZ(195.0, -934.0, 1000.0)
+if ground then
+  print("The ground is at " .. ground)
+end`}
               />
             ),
           },
@@ -493,6 +627,11 @@ end)`}
                   "Default false · live",
                 ],
                 [
+                  "sv_mapNatives",
+                  "Loads the map files of Fog of War for [`HasLineOfSight`](/docs/natives#haslineofsight) and [`GetGroundZ`](/docs/natives#getgroundz). Only needed when Fog of War and the shot check are off. Needs OneSync. Restart once after the first download.",
+                  "Default false",
+                ],
+                [
                   "sv_syncThreads",
                   "The most processor cores that prepare player updates. More than one is used only when the work needs it, and never with Fog of War.",
                   "Default 4 · live",
@@ -501,6 +640,11 @@ end)`}
                   "sv_performancePage",
                   "Turns on the [performance page](/docs/console#rustperf-page) at every start.",
                   "Default false",
+                ],
+                [
+                  "sv_remoteRcon",
+                  "Lets other computers use RCON with `rcon_password`. The password is sent unencrypted, so use a long one and a firewall rule.",
+                  "Default false · live",
                 ],
                 [
                   "sv_updateNotice",
@@ -516,6 +660,55 @@ end)`}
             />
           </>
         ),
+        sections: [
+          {
+            title: "Block things",
+            content: (
+              <>
+                <P>
+                  Stops what players send to others. Nothing is blocked by
+                  default.
+                </P>
+                <Code label="server.cfg">{`set sv_allowExplosions false
+set sv_allowParticles false
+set sv_blockedWeapons "weapon_rpg, weapon_grenadelauncher"
+set sv_blockedModels "rhino, hydra"`}</Code>
+                <Rows
+                  linked
+                  rows={[
+                    [
+                      "sv_allowExplosions",
+                      "`false` blocks all explosions of players, also when a car blows up.",
+                      "Default true · live",
+                    ],
+                    [
+                      "sv_allowParticles",
+                      "`false` blocks particle effects. Some looped effects still arrive.",
+                      "Default true · live",
+                    ],
+                    [
+                      "sv_blockedWeapons",
+                      "Blocks hits, projectiles and fire of these weapons, and giving them to others. Explosions are blocked while the player holds such a weapon and for 30 seconds after a blocked projectile.",
+                      "Default empty · live",
+                    ],
+                    [
+                      "sv_blockedModels",
+                      "Removes vehicles, peds and objects with these models when a client creates them. Player models are not checked.",
+                      "Default empty · live",
+                    ],
+                  ]}
+                />
+                <List
+                  items={[
+                    "Separate names with commas or spaces. Hashes such as `0xB1CA77B1` work too.",
+                    "The player who did it still sees it. Nobody is kicked, and scripts get no event for it.",
+                    "`sv_blockedModels` also stops garages that spawn the vehicle on the client. Vehicles of server scripts are allowed.",
+                  ]}
+                />
+              </>
+            ),
+          },
+        ],
       },
       {
         path: "/docs/console",
@@ -647,6 +840,10 @@ shutdown_after_ms = 300000`}</Code>
                 rows={[
                   ["./start.sh", "Starts with `server.cfg`."],
                   [
+                    "./start.sh --txadmin",
+                    "Starts txAdmin. Add `+set txAdminPort 40121` for another port.",
+                  ],
+                  [
                     "./start.sh --escrow",
                     "Starts with your license key, for protected resources and the public list.",
                   ],
@@ -655,8 +852,12 @@ shutdown_after_ms = 300000`}</Code>
                     "Lets other computers connect from the next start. `--local` turns it off again.",
                   ],
                   [
+                    "./start.sh --online-txadmin",
+                    "The same, and also opens txAdmin to other computers.",
+                  ],
+                  [
                     "./start.sh --cfx",
-                    "Downloads the original Cfx runtime for C# and protected resources.",
+                    "Downloads the original Cfx runtime for txAdmin, C# and protected resources.",
                   ],
                 ]}
               />
