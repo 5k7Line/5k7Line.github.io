@@ -90,6 +90,11 @@ cd FXServer
                   The console shows `Listed publicly` when the server is in the
                   list. Name, logo and description come from the Cfx Portal.
                 </P>
+                <Note>
+                  A public server sends its join code to this website once a
+                  minute. See [what is sent and how to turn it
+                  off](/docs/settings#website-ping).
+                </Note>
               </>
             ),
           },
@@ -703,6 +708,37 @@ set sv_blockedModels "rhino, hydra"`}</Code>
                     "Separate names with commas or spaces. Hashes such as `0xB1CA77B1` work too.",
                     "The player who did it still sees it. Nobody is kicked, and scripts get no event for it.",
                     "`sv_blockedModels` also stops garages that spawn the vehicle on the client. Vehicles of server scripts are allowed.",
+                  ]}
+                />
+              </>
+            ),
+          },
+          {
+            title: "Website ping",
+            content: (
+              <>
+                <P>
+                  Since Beta 56, a server on the public FiveM list tells this
+                  website once a minute that it is running, so we know which
+                  servers use FXServer-Rust. To turn it off:
+                </P>
+                <Code label="server.cfg">{`set sv_websitePing false`}</Code>
+                <Rows
+                  linked
+                  rows={[
+                    [
+                      "sv_websitePing",
+                      "`false` stops the ping. The server works the same without it.",
+                      "Default true · live",
+                    ],
+                  ]}
+                />
+                <List
+                  items={[
+                    "Only the join code is sent, such as `abc123` from `cfx.re/join/abc123`. No player data, settings, files or keys.",
+                    "We store the join code, when it was first and last seen, and the number of pings. The IP address only limits the number of requests and is not stored.",
+                    "With the join code, our admin page reads what the public FiveM list shows to everyone, such as the name, logo, description, Discord link and player count. Only the admins of this website see that page.",
+                    "A server in Local mode or without a join code sends nothing. The console shows a message when the first ping is sent.",
                   ]}
                 />
               </>
