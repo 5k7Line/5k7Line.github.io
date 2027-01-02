@@ -2,22 +2,15 @@ import { useEffect, useState } from "react"
 import { ChevronDown, Users } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
+import {
+  loadDetails,
+  savedDetails,
+  type AllDetails,
+  type Details,
+} from "@/lib/server-details"
 import { cn } from "@/lib/utils"
 
-/** What the public FiveM list knows about a server. */
-type Details = {
-  name: string
-  text: string
-  icon: string | null
-  players: number
-  slots: number
-  banner?: string | null
-  // Label and value, missing while the Worker is older than this page.
-  facts?: [string, string][]
-  links?: [string, string][]
-}
-
-type Server = { code: string; last_seen: number; details?: Details | null }
+type Server = { code: string; last_seen: number }
 
 type Result = { servers: Server[]; time: number } | { problem: string }
 
@@ -47,14 +40,15 @@ async function loadServers(token: string): Promise<Result> {
   }
 }
 
-function More({ details }: { details: Server["details"] }) {
+function More({ details }: { details?: Details }) {
   if (!details)
     return (
       <p className="border-t border-white/10 p-4 text-sm text-neutral-400">
-        The public FiveM list does not know this server right now.
+        The public FiveM list did not answer for this server. The page tries
+        again every minute.
       </p>
     )
-  const { text, banner, facts = [], links = [] } = details
+  const { text, banner, facts, links } = details
   return (
     <div className="flex flex-col gap-5 border-t border-white/10 p-4 text-sm select-text">
       {banner && (
@@ -111,7 +105,7 @@ function Row({
 }: {
   code: string
   online: boolean
-  details: Server["details"]
+  details?: Details
 }) {
   const name = details?.name || code
   return (
@@ -188,11 +182,18 @@ function Row({
 
 export function Servers({ token }: { token: string }) {
   const [result, setResult] = useState<Result>()
+  const [details, setDetails] = useState<AllDetails>(savedDetails)
 
   useEffect(() => {
     let current = true
-    const load = () =>
-      loadServers(token).then((result) => current && setResult(result))
+    async function load() {
+      const result = await loadServers(token)
+      if (!current) return
+      setResult(result)
+      if ("problem" in result) return
+      const details = await loadDetails(result.servers.map(({ code }) => code))
+      if (current) setDetails(details)
+    }
     load()
     const timer = setInterval(load, 60_000)
     return () => {
@@ -209,10 +210,10 @@ export function Servers({ token }: { token: string }) {
     )
 
   const servers = result.servers
-    .map(({ code, last_seen, details }) => ({
+    .map(({ code, last_seen }) => ({
       code,
       online: result.time - last_seen < onlineSeconds,
-      details,
+      details: details[code],
     }))
     .sort(
       (a, b) =>
