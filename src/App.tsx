@@ -119,13 +119,15 @@ export function App() {
         <nav aria-label="Main" className="ml-4 hidden gap-1 md:flex">
           {navLinks}
         </nav>
+        {/* The admin page puts its Log out button here. */}
+        <div id="navbar-actions" className="ml-auto flex" />
         <a
           href={`${repoUrl}/releases`}
           target="_blank"
           rel="noreferrer"
           className={cn(
             buttonVariants(),
-            "ml-auto h-9 cursor-pointer bg-white px-4 text-sm text-black hover:bg-neutral-200"
+            "h-9 cursor-pointer bg-white px-4 text-sm text-black hover:bg-neutral-200"
           )}
         >
           Download

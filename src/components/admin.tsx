@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 
 import { Servers } from "@/components/servers"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 // The Client ID of the Discord application, it is not a secret.
 const clientId = "1588664074303049809"
@@ -72,38 +74,46 @@ export function Admin() {
   const allowed = user && adminIds.includes(user.id)
   const token = sessionStorage.getItem(tokenKey)
 
-  let text = "Log in with Discord to continue."
-  if (failed) text = "Discord could not be reached. Reload the page."
-  else if (user === undefined) text = "Loading..."
-  else if (allowed) text = `Logged in as ${name}.`
-  else if (user) text = `${name} has no access to this page.`
+  const navbar = document.getElementById("navbar-actions")
+
+  let message = ""
+  if (failed) message = "Discord could not be reached. Reload the page."
+  else if (user === undefined) message = "Loading..."
+  else if (user && !allowed) message = `${name} has no access to this page.`
 
   return (
-    <section className="flex min-h-[calc(100svh-6rem)] flex-col items-center justify-center gap-5 pt-8 pb-16 text-center">
-      <div role="status">
-        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-          Admin
-        </h1>
-        <p className="mt-2 text-sm text-neutral-300 sm:text-base">{text}</p>
-      </div>
-      {allowed && token && <Servers token={token} />}
-      {user ? (
-        <Button
-          onClick={logOut}
-          className="h-10 cursor-pointer bg-white/10 px-5 text-sm text-white hover:bg-white/20"
-        >
-          Log out
-        </Button>
-      ) : (
-        user === null && (
-          <Button
-            onClick={logIn}
-            className="h-10 cursor-pointer bg-white px-5 text-sm text-black hover:bg-neutral-200"
-          >
-            Log in with Discord
-          </Button>
-        )
+    <section
+      className={cn(
+        "flex flex-col items-center gap-5 pt-8 pb-16",
+        !allowed && "min-h-[calc(100svh-6rem)] justify-center text-center"
       )}
+    >
+      <h1 className="sr-only">Admin</h1>
+      {message && (
+        <p role="status" className="text-sm text-neutral-300 sm:text-base">
+          {message}
+        </p>
+      )}
+      {allowed && token && <Servers token={token} />}
+      {user === null && (
+        <Button
+          onClick={logIn}
+          className="h-10 cursor-pointer bg-white px-5 text-sm text-black hover:bg-neutral-200"
+        >
+          Log in with Discord
+        </Button>
+      )}
+      {user &&
+        navbar &&
+        createPortal(
+          <Button
+            onClick={logOut}
+            className="h-9 cursor-pointer bg-white/10 px-4 text-sm text-white hover:bg-white/20"
+          >
+            Log out
+          </Button>,
+          navbar
+        )}
     </section>
   )
 }
