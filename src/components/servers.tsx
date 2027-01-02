@@ -226,8 +226,8 @@ export function Servers({ token }: { token: string }) {
   return (
     <div className="w-full max-w-[90rem] text-left">
       <h2 className="text-lg font-semibold text-white">
-        {online} {online === 1 ? "server" : "servers"} online,{" "}
-        {servers.length} seen so far
+        {online} {online === 1 ? "server" : "servers"} online, {servers.length}{" "}
+        seen so far
       </h2>
       <ul className="mt-4 grid gap-3">
         {servers.map((server) => (
