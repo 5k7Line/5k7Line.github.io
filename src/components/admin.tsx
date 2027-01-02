@@ -79,7 +79,7 @@ export function Admin() {
   else if (user) text = `${name} has no access to this page.`
 
   return (
-    <section className="flex min-h-[calc(100svh-6rem)] flex-col items-center justify-center gap-5 pb-16 text-center">
+    <section className="flex min-h-[calc(100svh-6rem)] flex-col items-center justify-center gap-5 pt-8 pb-16 text-center">
       <div role="status">
         <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           Admin

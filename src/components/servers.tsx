@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react"
+import { Users } from "lucide-react"
 
-type Server = {
-  code: string
-  first_seen: number
-  last_seen: number
-  pings: number
+import { buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
+/** What the public FiveM list knows about a server. */
+type Details = {
+  name: string
+  text: string
+  icon: string | null
+  players: number
+  slots: number
 }
+
+type Server = { code: string; last_seen: number; details?: Details | null }
 
 type Result = { servers: Server[]; time: number } | { problem: string }
 
@@ -35,7 +43,87 @@ async function loadServers(token: string): Promise<Result> {
   }
 }
 
-const date = (seconds: number) => new Date(seconds * 1000).toLocaleString()
+function Row({
+  code,
+  online,
+  details,
+}: {
+  code: string
+  online: boolean
+  details: Server["details"]
+}) {
+  const name = details?.name || code
+  return (
+    <li
+      className={cn(
+        "flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-neutral-900/90 p-4 transition-colors hover:border-amber-700 sm:flex-nowrap",
+        !online && "opacity-60"
+      )}
+    >
+      {details?.icon ? (
+        <img
+          src={details.icon}
+          alt=""
+          loading="lazy"
+          draggable={false}
+          className="pointer-events-none size-16 shrink-0 rounded-xl bg-black/40 object-contain"
+        />
+      ) : (
+        <span
+          aria-hidden
+          className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl font-bold text-white uppercase"
+        >
+          {[...name][0]}
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        <h3
+          dir="auto"
+          title={name}
+          className="truncate font-semibold text-white"
+        >
+          {name}
+        </h3>
+        {details?.text && (
+          <p
+            dir="auto"
+            title={details.text}
+            className="mt-0.5 line-clamp-2 text-sm wrap-anywhere text-neutral-300"
+          >
+            {details.text}
+          </p>
+        )}
+        <p className="mt-1 text-xs text-neutral-400">
+          <span className={online ? "text-green-400" : undefined}>
+            {online ? "Online" : "Offline"}
+          </span>{" "}
+          · cfx.re/join/{code}
+        </p>
+      </div>
+      <div className="flex w-full items-center justify-between gap-5 sm:w-auto">
+        {online && details && (
+          <span className="flex items-center gap-2 text-sm whitespace-nowrap text-white tabular-nums">
+            <Users aria-hidden className="size-4 text-neutral-400" />
+            {details.players} / {details.slots}
+            <span className="sr-only">players</span>
+          </span>
+        )}
+        <a
+          href={`https://cfx.re/join/${code}`}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Join ${name}`}
+          className={cn(
+            buttonVariants(),
+            "ml-auto h-9 bg-white/10 px-5 text-sm text-white hover:bg-white/20 hover:text-white"
+          )}
+        >
+          Join
+        </a>
+      </div>
+    </li>
+  )
+}
 
 export function Servers({ token }: { token: string }) {
   const [result, setResult] = useState<Result>()
@@ -59,53 +147,30 @@ export function Servers({ token }: { token: string }) {
       </p>
     )
 
-  const online = (server: Server) =>
-    result.time - server.last_seen < onlineSeconds
+  const servers = result.servers
+    .map(({ code, last_seen, details }) => ({
+      code,
+      online: result.time - last_seen < onlineSeconds,
+      details,
+    }))
+    .sort(
+      (a, b) =>
+        Number(b.online) - Number(a.online) ||
+        (b.details?.players ?? -1) - (a.details?.players ?? -1) ||
+        a.code.localeCompare(b.code)
+    )
 
   return (
-    <div className="w-full max-w-4xl rounded-2xl border border-white/10 bg-neutral-900/90 p-5 text-left sm:p-8">
+    <div className="w-full max-w-[90rem] text-left">
       <h2 className="text-lg font-semibold text-white">
-        {result.servers.filter(online).length} servers online,{" "}
-        {result.servers.length} seen so far
+        {servers.filter(({ online }) => online).length} servers online,{" "}
+        {servers.length} seen so far
       </h2>
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full text-sm whitespace-nowrap text-neutral-300 tabular-nums">
-          <thead className="text-left text-neutral-400">
-            <tr className="[&>th]:pr-6 [&>th]:pb-2 [&>th]:font-medium">
-              <th>Server</th>
-              <th>Status</th>
-              <th>First ping</th>
-              <th>Last ping</th>
-              <th>Pings</th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.servers.map((server) => (
-              <tr
-                key={server.code}
-                className="border-t border-white/10 [&>td]:py-2 [&>td]:pr-6"
-              >
-                <td>
-                  <a
-                    href={`https://cfx.re/join/${server.code}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-white underline underline-offset-4"
-                  >
-                    cfx.re/join/{server.code}
-                  </a>
-                </td>
-                <td className={online(server) ? "text-green-400" : undefined}>
-                  {online(server) ? "Online" : "Offline"}
-                </td>
-                <td>{date(server.first_seen)}</td>
-                <td>{date(server.last_seen)}</td>
-                <td>{server.pings.toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul className="mt-4 grid gap-3">
+        {servers.map((server) => (
+          <Row key={server.code} {...server} />
+        ))}
+      </ul>
     </div>
   )
 }
