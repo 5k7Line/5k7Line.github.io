@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Users } from "lucide-react"
+import { ChevronDown, Users } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -11,6 +11,10 @@ type Details = {
   icon: string | null
   players: number
   slots: number
+  banner?: string | null
+  // Label and value, missing while the Worker is older than this page.
+  facts?: [string, string][]
+  links?: [string, string][]
 }
 
 type Server = { code: string; last_seen: number; details?: Details | null }
@@ -43,6 +47,63 @@ async function loadServers(token: string): Promise<Result> {
   }
 }
 
+function More({ details }: { details: Server["details"] }) {
+  if (!details)
+    return (
+      <p className="border-t border-white/10 p-4 text-sm text-neutral-400">
+        The public FiveM list does not know this server right now.
+      </p>
+    )
+  const { text, banner, facts = [], links = [] } = details
+  return (
+    <div className="flex flex-col gap-5 border-t border-white/10 p-4 text-sm select-text">
+      {banner && (
+        <img
+          src={banner}
+          alt=""
+          loading="lazy"
+          className="max-h-48 max-w-full self-start rounded-xl"
+        />
+      )}
+      {text && (
+        <p dir="auto" className="wrap-anywhere text-neutral-300">
+          {text}
+        </p>
+      )}
+      {links.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {links.map(([label, url]) => (
+            <li key={label}>
+              <a
+                href={url}
+                title={url}
+                target="_blank"
+                rel="noreferrer"
+                className={cn(
+                  buttonVariants(),
+                  "h-9 bg-white/10 px-4 text-sm text-white hover:bg-white/20 hover:text-white"
+                )}
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {facts.map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-xs text-neutral-400">{label}</dt>
+            <dd dir="auto" className="mt-0.5 wrap-anywhere text-white">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
 function Row({
   code,
   online,
@@ -56,71 +117,71 @@ function Row({
   return (
     <li
       className={cn(
-        "flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-neutral-900/90 p-4 transition-colors hover:border-amber-700 sm:flex-nowrap",
+        "rounded-2xl border border-white/10 bg-neutral-900/90 transition-colors hover:border-amber-700",
         !online && "opacity-60"
       )}
     >
-      {details?.icon ? (
-        <img
-          src={details.icon}
-          alt=""
-          loading="lazy"
-          draggable={false}
-          className="pointer-events-none size-16 shrink-0 rounded-xl bg-black/40 object-contain"
-        />
-      ) : (
-        <span
-          aria-hidden
-          className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl font-bold text-white uppercase"
-        >
-          {[...name][0]}
-        </span>
-      )}
-      <div className="min-w-0 flex-1">
-        <h3
-          dir="auto"
-          title={name}
-          className="truncate font-semibold text-white"
-        >
-          {name}
-        </h3>
-        {details?.text && (
-          <p
-            dir="auto"
-            title={details.text}
-            className="mt-0.5 line-clamp-2 text-sm wrap-anywhere text-neutral-300"
-          >
-            {details.text}
-          </p>
-        )}
-        <p className="mt-1 text-xs text-neutral-400">
-          <span className={online ? "text-green-400" : undefined}>
-            {online ? "Online" : "Offline"}
-          </span>{" "}
-          · cfx.re/join/{code}
-        </p>
-      </div>
-      <div className="flex w-full items-center justify-between gap-5 sm:w-auto">
-        {online && details && (
-          <span className="flex items-center gap-2 text-sm whitespace-nowrap text-white tabular-nums">
-            <Users aria-hidden className="size-4 text-neutral-400" />
-            {details.players} / {details.slots}
-            <span className="sr-only">players</span>
-          </span>
-        )}
-        <a
-          href={`https://cfx.re/join/${code}`}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Join ${name}`}
-          className={cn(
-            buttonVariants(),
-            "ml-auto h-9 bg-white/10 px-5 text-sm text-white hover:bg-white/20 hover:text-white"
+      <details className="group">
+        <summary className="flex cursor-pointer list-none flex-wrap items-center gap-4 rounded-2xl p-4 sm:flex-nowrap [&::-webkit-details-marker]:hidden">
+          {details?.icon ? (
+            <img
+              src={details.icon}
+              alt=""
+              loading="lazy"
+              draggable={false}
+              className="pointer-events-none size-16 shrink-0 rounded-xl bg-black/40 object-contain"
+            />
+          ) : (
+            <span
+              aria-hidden
+              className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl font-bold text-white uppercase"
+            >
+              {[...name][0]}
+            </span>
           )}
-        >
-          Join
-        </a>
-      </div>
+          <div className="min-w-0 flex-1">
+            <h3
+              dir="auto"
+              title={name}
+              className="truncate font-semibold text-white"
+            >
+              {name}
+            </h3>
+            {details?.text && (
+              <p
+                dir="auto"
+                title={details.text}
+                className="mt-0.5 line-clamp-2 text-sm wrap-anywhere text-neutral-300"
+              >
+                {details.text}
+              </p>
+            )}
+            <p className="mt-1 text-xs text-neutral-400">
+              <span className={online ? "text-green-400" : undefined}>
+                {online ? "Online" : "Offline"}
+              </span>{" "}
+              · cfx.re/join/{code}
+            </p>
+          </div>
+          <div className="flex w-full items-center justify-between gap-5 sm:w-auto">
+            {online && details && (
+              <span className="flex items-center gap-2 text-sm whitespace-nowrap text-white tabular-nums">
+                <Users aria-hidden className="size-4 text-neutral-400" />
+                {details.players} / {details.slots}
+                <span className="sr-only">players</span>
+              </span>
+            )}
+            <span className="ml-auto flex items-center gap-1 text-sm font-medium text-neutral-300">
+              Details
+              <ChevronDown
+                aria-hidden
+                className="size-4 transition-transform group-open:rotate-180"
+              />
+            </span>
+          </div>
+        </summary>
+        <More details={details} />
+      </details>
     </li>
   )
 }
