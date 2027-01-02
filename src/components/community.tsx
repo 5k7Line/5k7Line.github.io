@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 
+import aurum from "@/assets/aurum.png"
 import dreamPvp from "@/assets/dream-pvp.webp"
 import phantomCapture from "@/assets/phantom-capture.png"
 import riseCity from "@/assets/rise-city.png"
@@ -33,6 +34,13 @@ const partners = [
     logoClass: "max-h-20",
     text: "Join the Rise City RolePlay community.",
     link: "https://discord.gg/xGyWPWdAsF",
+  },
+  {
+    name: "Aurum RolePlay",
+    logo: aurum,
+    logoClass: "max-h-24",
+    text: "Join the Aurum RolePlay community.",
+    link: "https://aurumroleplay.org",
   },
 ]
 
@@ -181,7 +189,7 @@ export function Partners() {
   return (
     <section id="partners" className={section}>
       <Heading title="Partners" text="The communities we work with." />
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {partners.map(({ name, logo, logoClass, text, link }, i) => (
           <li key={name}>
             <Reveal delay={i * 150}>
