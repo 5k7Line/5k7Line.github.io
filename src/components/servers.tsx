@@ -221,10 +221,12 @@ export function Servers({ token }: { token: string }) {
         a.code.localeCompare(b.code)
     )
 
+  const online = servers.filter(({ online }) => online).length
+
   return (
     <div className="w-full max-w-[90rem] text-left">
       <h2 className="text-lg font-semibold text-white">
-        {servers.filter(({ online }) => online).length} servers online,{" "}
+        {online} {online === 1 ? "server" : "servers"} online,{" "}
         {servers.length} seen so far
       </h2>
       <ul className="mt-4 grid gap-3">
