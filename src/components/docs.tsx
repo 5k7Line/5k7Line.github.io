@@ -175,64 +175,6 @@ set sv_enableFogOfWar true`}</Code>
         ],
       },
       {
-        path: "/docs/cheater_checks",
-        title: "Cheater checks",
-        description:
-          "Two checks that report suspicious players. They never kick, ban or change damage.",
-        content: (
-          <Note warning>
-            A report is a hint, not proof. Never ban automatically because of
-            it.
-          </Note>
-        ),
-        sections: [
-          {
-            title: "Shot check",
-            content: (
-              <>
-                <P>
-                  Reports a hit that went through a solid wall. It needs OneSync
-                  and the map files of [Fog of War](/docs/fog_of_war), which can
-                  stay off.
-                </P>
-                <Code label="server.cfg">{`set sv_shotCheck true`}</Code>
-                <P>
-                  Scripts get the event
-                  [`playerShotThroughWall`](/docs/events#playershotthroughwall).
-                </P>
-              </>
-            ),
-          },
-          {
-            title: "Decoy player",
-            content: (
-              <>
-                <P>
-                  A made-up player that only the tested player receives, and
-                  only while a wall hides it. An honest player should never see
-                  it. The server counts how often the tested player aims or
-                  shoots at it and compares that with rounds without a decoy. It
-                  needs OneSync `on` and [Fog of War](/docs/fog_of_war).
-                </P>
-                <P>Test random players all the time:</P>
-                <Code label="server.cfg">{`set sv_randomWhTest true`}</Code>
-                <P>
-                  Test one player with
-                  [`SetPlayerDecoy`](/docs/natives#setplayerdecoy). Scripts get
-                  the events [`playerShotDecoy`](/docs/events#playershotdecoy)
-                  and [`playerDecoyResult`](/docs/events#playerdecoyresult).
-                </P>
-                <Note>
-                  Name tags, blips and player lists of your scripts can show the
-                  decoy to an honest player. Turn them off for players who are
-                  not in sight.
-                </Note>
-              </>
-            ),
-          },
-        ],
-      },
-      {
         path: "/docs/csharp_resources",
         title: "C# resources",
         description: "C# server scripts run only when you allow the resource.",
@@ -315,8 +257,8 @@ end)`}
             title: "SetPlayerDecoy",
             content: (
               <Entry
-                text="Starts or stops a test of one player with a [decoy player](/docs/cheater_checks#decoy-player)."
-                syntax="SetPlayerDecoy(serverId, duration, x, y, z)"
+                text="Starts or stops a test of one player with a [decoy player](/docs/settings#decoy-player)."
+                syntax="SetPlayerDecoy(serverId, duration, x, y, z, hideWhenSeen, ai, control)"
                 arguments={[
                   ["serverId", "The player to test.", "number"],
                   [
@@ -326,8 +268,23 @@ end)`}
                   ],
                   [
                     "x, y, z",
-                    "Where the decoy starts, about 1 m above the ground. It appears only while a wall hides this place from the player. Without it the server picks the places.",
+                    "Where the decoy starts, about 1 m above the ground. Without it the server picks the places.",
                     "numbers, optional",
+                  ],
+                  [
+                    "hideWhenSeen",
+                    "`true`: it goes away before the player could see it. `false`: it stays in plain sight. That needs a place.",
+                    "boolean, optional, default true",
+                  ],
+                  [
+                    "ai",
+                    "`true`: it moves by itself. `false`: it stands still and only does what `control` tells it.",
+                    "boolean, optional, default true",
+                  ],
+                  [
+                    "control",
+                    "Gets the decoy and [controls it](/docs/natives#control-a-decoy).",
+                    "function, optional",
                   ],
                 ]}
                 returns="`true` if the test was started or stopped. Otherwise `false`, and the console says why."
@@ -340,6 +297,107 @@ end)`}
   SetPlayerDecoy(args[1], 600000)
 end, true)`}
               />
+            ),
+          },
+          {
+            title: "Control a decoy",
+            content: (
+              <>
+                <P>
+                  The last argument of
+                  [`SetPlayerDecoy`](/docs/natives#setplayerdecoy) is a function
+                  that gets the decoy. A place is `x, y, z` or a `vector3`,
+                  durations are in milliseconds.
+                </P>
+                <Code label="Lua">{`SetPlayerDecoy(12, 60000, 215.0, -810.0, 30.7, false, false, function(self)
+  self:setWeapon("WEAPON_PISTOL")
+  self:walkTo(218.0, -812.0, 30.7)
+  self:aimAt(vector3(220.0, -800.0, 31.0), 2000)
+  self:playAnim("missminuteman_1ig_2", "handsup_base", 3000)
+end)`}</Code>
+                <P>Move:</P>
+                <Rows
+                  rows={[
+                    [
+                      "walkTo(place), runTo(place)",
+                      "Goes there and around small obstacles. It does not know paths.",
+                    ],
+                    [
+                      "walk(), run(), walkLeft(), walkRight()",
+                      "Goes straight on or in a curve for a second.",
+                    ],
+                    [
+                      "turnLeft(), turnRight(), faceTo(place), setHeading(degrees)",
+                      "Turns on the spot.",
+                    ],
+                    [
+                      "roll(), rollLeft(), rollRight(), jump()",
+                      "Does a combat roll or jumps.",
+                    ],
+                    [
+                      "stand(), setCoords(place)",
+                      "Stands for a second, or is at the place at once.",
+                    ],
+                  ]}
+                />
+                <P>Act:</P>
+                <Rows
+                  rows={[
+                    [
+                      "playAnim(dict, name, duration, flags, blendIn, blendOut, start)",
+                      "Plays an animation. Only `dict` and `name` are needed.",
+                    ],
+                    [
+                      "playScenario(name, duration)",
+                      "Plays a `WORLD_HUMAN_` scenario with its props.",
+                    ],
+                    [
+                      "handsUp(duration), cower(duration)",
+                      "Surrenders or cowers.",
+                    ],
+                    [
+                      "aimAt(place, duration), shootAt(place, duration), reload()",
+                      "Uses the gun in its hand. The shots hurt nobody.",
+                    ],
+                    [
+                      "stop()",
+                      "Ends an animation or pose that has no duration.",
+                    ],
+                  ]}
+                />
+                <P>Look:</P>
+                <Rows
+                  rows={[
+                    [
+                      "setWeapon(weapon), setStealth(on)",
+                      "The weapon in its hand, and sneaking.",
+                    ],
+                    [
+                      "copyLook(player), setModel(model)",
+                      "Looks like a player or another ped.",
+                    ],
+                    [
+                      "setClothes(component, drawable, texture, collection)",
+                      "Changes one piece of clothing.",
+                    ],
+                    [
+                      "setProp(prop, drawable, texture, collection)",
+                      "Hats and glasses. `-1` takes them off.",
+                    ],
+                  ]}
+                />
+                <List
+                  items={[
+                    "`self:getCoords()` returns the place, or `nil` while the decoy is not shown. `self.id` and `self.player` are server IDs.",
+                    "A call waits until the action is almost done and returns `true`, or `false` when it was not possible.",
+                    "Without a duration an animation or pose goes on until the next call. With flag `49` it runs while the decoy walks.",
+                    "Walking, running and rolling are learned from real players. `sv_decoyLearning` keeps what was learned.",
+                    "In JavaScript the calls are promises: `await decoy.walkTo(1, 2, 3)`.",
+                    "There is no ped on the server. A client script of the tested player gets it with `GetPlayerPed(GetPlayerFromServerId(id))`.",
+                    "It cannot use vehicles, fight by hand, climb or die.",
+                  ]}
+                />
+              </>
             ),
           },
           {
@@ -483,7 +541,7 @@ end`}
             title: "playerShotThroughWall",
             content: (
               <Entry
-                text="Runs when the [shot check](/docs/cheater_checks#shot-check) reports a hit, just before the `weaponDamageEvent` of the same hit."
+                text="Runs when the [shot check](/docs/settings#shot-check) reports a hit, just before the `weaponDamageEvent` of the same hit."
                 arguments={[
                   ["attacker", "Server ID of the player who shot.", "string"],
                   ["victim", "Server ID of the player who was hit.", "string"],
@@ -618,12 +676,12 @@ end)`}
                 ],
                 [
                   "sv_shotCheck",
-                  "Turns on the [shot check](/docs/cheater_checks#shot-check). Live only if the map files were loaded at the start.",
+                  "Turns on the [shot check](/docs/settings#shot-check). Live only if the map files were loaded at the start.",
                   "Default false · live",
                 ],
                 [
                   "sv_randomWhTest",
-                  "Tests random players with a [decoy](/docs/cheater_checks#decoy-player), up to 3 at once. It starts after 20 minutes of learned movement. The console shows only suspicious results and hits.",
+                  "Tests random players with a [decoy](/docs/settings#decoy-player), up to 3 at once. It starts after 20 minutes of learned movement. The console shows only suspicious results and hits.",
                   "Default false · live",
                 ],
                 [
@@ -714,13 +772,62 @@ set sv_blockedModels "rhino, hydra"`}</Code>
             ),
           },
           {
+            title: "Shot check",
+            content: (
+              <>
+                <P>
+                  Reports a hit that went through a solid wall. It needs OneSync
+                  and the map files of [Fog of War](/docs/fog_of_war), which can
+                  stay off.
+                </P>
+                <Code label="server.cfg">{`set sv_shotCheck true`}</Code>
+                <P>
+                  Scripts get the event
+                  [`playerShotThroughWall`](/docs/events#playershotthroughwall).
+                </P>
+                <Note warning>
+                  A report is a hint, not proof. Never ban automatically because
+                  of it.
+                </Note>
+              </>
+            ),
+          },
+          {
+            title: "Decoy player",
+            content: (
+              <>
+                <P>
+                  A made-up player that only the tested player receives, by
+                  default only while a wall hides it, so an honest player should
+                  never see it. It takes no player slot of the server. The
+                  server counts how often the tested player aims or shoots at it
+                  and compares that with rounds without a decoy. It needs
+                  OneSync `on` and [Fog of War](/docs/fog_of_war).
+                </P>
+                <P>Test random players all the time:</P>
+                <Code label="server.cfg">{`set sv_randomWhTest true`}</Code>
+                <P>
+                  Test one player with
+                  [`SetPlayerDecoy`](/docs/natives#setplayerdecoy). Scripts get
+                  the events [`playerShotDecoy`](/docs/events#playershotdecoy)
+                  and [`playerDecoyResult`](/docs/events#playerdecoyresult).
+                </P>
+                <Note>
+                  Name tags, blips and player lists of your scripts can show the
+                  decoy to an honest player. Turn them off for players who are
+                  not in sight.
+                </Note>
+              </>
+            ),
+          },
+          {
             title: "Website ping",
             content: (
               <>
                 <P>
-                  Since Beta 56, a server on the public FiveM list tells this
-                  website once a minute that it is running, so we know which
-                  servers use FXServer-Rust. To turn it off:
+                  A server on the public FiveM list tells this website once a
+                  minute that it is running, so we know which servers use
+                  FXServer-Rust. To turn it off:
                 </P>
                 <Code label="server.cfg">{`set sv_websitePing false`}</Code>
                 <Rows
@@ -959,6 +1066,7 @@ const topics = groups.flatMap(({ topics }) => topics)
 const moved = [
   { path: "/docs/extra_settings", to: "/docs/settings" },
   { path: "/docs/extra_natives", to: "/docs/natives" },
+  { path: "/docs/cheater_checks", to: "/docs/settings" },
 ]
 
 /** The docs page for an address. Unknown ones lead to the first page. */

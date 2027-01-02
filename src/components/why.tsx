@@ -21,9 +21,9 @@ const extras = [
   },
   {
     icon: ScanEye,
-    title: "Cheater checks",
-    text: "Reports hits through walls and tests suspects with a decoy player.",
-    href: "/docs/cheater_checks",
+    title: "Decoy player",
+    text: "A made-up player that only a suspect gets, controlled by your scripts.",
+    href: "/docs/natives#setplayerdecoy",
   },
   {
     icon: Package,
